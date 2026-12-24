@@ -2,7 +2,7 @@
 
 Lean 4.36.0 and Mathlib v4.36.0. The [quadratic separator](InputOutput/DiscreteTime/Separation.md)
 and continuation argument prove finite gain of the reduced feedback inverse.
-The two-input bound and frequency-domain representation remain open.
+The [feedback theorem](InputOutput/DiscreteTime/Feedback.lean) extends this to both disturbances. The DTFT representation remains open.
 
 ## Build and check
 
@@ -62,10 +62,35 @@ IQC or incremental gain of the nonlinearity is assumed.
    estimate from a bounded bilinear form and the two graph inequalities.
    The theorem `reduced_iqc` applies `endpoint` to obtain finite gain.
 
+## Why we may set the second disturbance to zero
+
+For $v=Gw+f$ and $w=\tau\Delta(v)+e$, the lemma `eliminate_e` proves
+
+$$
+v-\tau G\Delta(v)=f+Ge,\qquad w=\tau\Delta(v)+e.
+$$
+
+Linearity of G gives this equivalence on unrestricted sequences.
+The reduced problem uses the input $f+Ge$. The original second output
+is recovered by adding $e$ to the reduced second output.
+
+At $\tau=1$, let $a,d,k$ bound the squared gains of $G,\Delta$ and the
+reduced inverse. With $F=E_N(f)$ and $E=E_N(e)$, the construction
+`restore_e` gives the unique causal solution at every horizon and proves
+
+$$
+E_N(v)\le 2k(F+aE),\qquad E_N(w)\le 2d E_N(v)+2E.
+$$
+
+Thus $E_N(v)+E_N(w)\le K(F+E)$ with $K=2(1+2d)k(1+a)+2$.
+This conservative choice avoids any division by a gain. The theorem
+`feedback_iqc` obtains existence of such a bound directly from the
+abstract soft IQC, strict graph inequality, finite gains, causality and
+well-posedness of the reduced loop along the homotopy.
+
 ## Next steps
 
-Prove the
-two-input feedback bound, and connect the quadratic form to the DTFT.
+Connect the quadratic form to the DTFT.
 The mathematical reference is A. Megretski and A. Rantzer,
 [System Analysis via Integral Quadratic Constraints](https://doi.org/10.1109/9.587335),
 IEEE Transactions on Automatic Control 42 (1997), Theorem 1, Steps 1 and 2.

@@ -13,3 +13,7 @@ example : GainSq (id : Signal ℝ → Signal ℝ) 1 :=
 #print axioms quadratic_separator
 #print axioms uniform_estimate
 #print axioms reduced_iqc
+
+#print axioms eliminate_e
+#print axioms restore_e
+#print axioms feedback_iqc
