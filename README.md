@@ -2,7 +2,7 @@
 
 Lean 4.36.0 and Mathlib v4.36.0. The [quadratic separator](InputOutput/DiscreteTime/Separation.md)
 and continuation argument prove finite gain of the reduced feedback inverse.
-The [feedback theorem](InputOutput/DiscreteTime/Feedback.lean) extends this to both disturbances. The DTFT representation remains open.
+The [feedback theorem](InputOutput/DiscreteTime/Feedback.lean) extends this to both disturbances. The [frequency-domain theorem](InputOutput/DiscreteTime/Frequency.md) derives the time-domain form using Parseval.
 
 ## Build and check
 
@@ -88,9 +88,9 @@ This conservative choice avoids any division by a gain. The theorem
 abstract soft IQC, strict graph inequality, finite gains, causality and
 well-posedness of the reduced loop along the homotopy.
 
-## Next steps
+## Frequency-domain result
 
-Connect the quadratic form to the DTFT.
+[Frequency.lean](InputOutput/DiscreteTime/Frequency.lean) proves the one-sided DTFT isometry and the classical stacked IQC theorem assuming the plant frequency representation.
 The mathematical reference is A. Megretski and A. Rantzer,
 [System Analysis via Integral Quadratic Constraints](https://doi.org/10.1109/9.587335),
 IEEE Transactions on Automatic Control 42 (1997), Theorem 1, Steps 1 and 2.

@@ -17,3 +17,15 @@ example : GainSq (id : Signal ℝ → Signal ℝ) 1 :=
 #print axioms eliminate_e
 #print axioms restore_e
 #print axioms feedback_iqc
+
+#print axioms dtft_series
+#print axioms DiscreteIQC.parseval
+#print axioms pullback_integral
+#print axioms pullback_symmetric
+#print axioms graph_bound
+#print axioms classical_iqc
+
+open MeasureTheory in
+example (x : Seq₂ ℝ) :
+    (∫ ω, ‖dtft Complex.ofRealLI x ω‖^2 ∂DiscreteIQC.μ) = ‖x‖^2 :=
+  DiscreteIQC.parseval Complex.ofRealLI x
