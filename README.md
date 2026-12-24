@@ -1,8 +1,8 @@
 # Discrete-time input–output stability in Lean
 
-Lean 4.36.0 and Mathlib v4.36.0. This first development proves the continuation
-argument for the reduced feedback equation. Quadratic separation and the
-frequency-domain IQC theorem remain open.
+Lean 4.36.0 and Mathlib v4.36.0. The [quadratic separator](InputOutput/DiscreteTime/Separation.md)
+and continuation argument prove finite gain of the reduced feedback inverse.
+The two-input bound and frequency-domain representation remain open.
 
 ## Build and check
 
@@ -58,10 +58,14 @@ This ensures that the inverse at $s$ preserves finite energy. Applying
 `lift_estimate` again restores $k$ before the next step. No finite-horizon
 IQC or incremental gain of the nonlinearity is assumed.
 
+4. [Separation](InputOutput/DiscreteTime/Separation.lean) proves the uniform
+   estimate from a bounded bilinear form and the two graph inequalities.
+   The theorem `reduced_iqc` applies `endpoint` to obtain finite gain.
+
 ## Next steps
 
-Derive the uniform estimate from a bounded quadratic form, prove the
+Prove the
 two-input feedback bound, and connect the quadratic form to the DTFT.
 The mathematical reference is A. Megretski and A. Rantzer,
 [System Analysis via Integral Quadratic Constraints](https://doi.org/10.1109/9.587335),
-IEEE Transactions on Automatic Control 42 (1997), Theorem 1, Step 2.
+IEEE Transactions on Automatic Control 42 (1997), Theorem 1, Steps 1 and 2.
