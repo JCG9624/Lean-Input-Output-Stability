@@ -29,3 +29,14 @@ open MeasureTheory in
 example (x : Seq₂ ℝ) :
     (∫ ω, ‖dtft Complex.ofRealLI x ω‖^2 ∂DiscreteIQC.μ) = ‖x‖^2 :=
   DiscreteIQC.parseval Complex.ofRealLI x
+
+#print axioms delay_causal
+#print axioms delay_gain
+#print axioms delay_norm
+#print axioms phase_exp
+#print axioms phase_quarter
+#print axioms dtft_delay
+#print axioms delay_represents
+
+example : Represents Complex.ofRealLI Complex.ofRealLI (delay_gain ℝ) (delayResponse ℂ) :=
+  delay_represents Complex.ofRealLI

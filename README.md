@@ -94,3 +94,28 @@ well-posedness of the reduced loop along the homotopy.
 The mathematical reference is A. Megretski and A. Rantzer,
 [System Analysis via Integral Quadratic Constraints](https://doi.org/10.1109/9.587335),
 IEEE Transactions on Automatic Control 42 (1997), Theorem 1, Steps 1 and 2.
+
+## Unit delay and the sign of the DTFT
+
+[Delay.lean](InputOutput/DiscreteTime/Delay.lean) supplies a plant for which
+the frequency representation is derived from the time-domain operator.
+The operator S inserts zero at index 0 and sets $(Sx)[n+1]=x[n]$.
+The identity $E_{N+1}(Sx)=E_N(x)$ gives squared gain one and exact norm
+preservation on square-summable inputs.
+
+For each Fourier mode, multiplication by the character of index $-1$
+moves the mode of index $-n$ to index $-(n+1)$. The bounded linear map
+**phaseMap** implements this multiplication on frequency functions.
+It commutes with the convergent series in **dtft_series**, giving
+
+$$
+\widehat{Sx}(\omega)=e^{-j\omega}\hat{x}(\omega)
+\quad\text{almost everywhere}.
+$$
+
+**phase_exp** identifies the character on real representatives.
+**phase_quarter** checks that the response at $\omega=\pi/2$ is $-j$.
+This point evaluation concerns the continuous response, not an arbitrary
+representative of an $L_2$ spectrum. **delay_represents** proves the
+plant representation used by **classical_iqc** for any admissible
+sample embedding. Check.lean also instantiates it for real scalar inputs.
