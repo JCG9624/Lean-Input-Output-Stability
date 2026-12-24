@@ -40,3 +40,25 @@ example (x : Seq₂ ℝ) :
 
 example : Represents Complex.ofRealLI Complex.ofRealLI (delay_gain ℝ) (delayResponse ℂ) :=
   delay_represents Complex.ofRealLI
+
+#print axioms shift_apply
+#print axioms shift_norm
+#print axioms shift_represents
+#print axioms fir_apply
+#print axioms fir_gain
+#print axioms matrixResponse_apply
+#print axioms matrixFIR_represents
+#print axioms matrixFIR_iqc
+
+-- Three inputs, two outputs, a direct term and a delayed term.
+example (A : ℕ → Coeff 2 3) :
+    Represents (embed 2) (embed 3) (matrixFIR_gain {0, 2} A) (matrixResponse {0, 2} A) :=
+  matrixFIR_represents _ _
+
+example (A : ℕ → Coeff 2 3) (x : Signal (RVec 3)) :
+    matrixFIR {0, 2} A x 1 = realTap (A 0) (x 1) := by
+  simp [matrixFIR, fir_apply]
+
+example (A : ℕ → Coeff 2 3) (x : Signal (RVec 3)) :
+    matrixFIR {0, 2} A x 3 = realTap (A 0) (x 3) + realTap (A 2) (x 1) := by
+  simp [matrixFIR, fir_apply]

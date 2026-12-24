@@ -4,3 +4,4 @@ public import InputOutput.DiscreteTime.Separation
 public import InputOutput.DiscreteTime.Feedback
 public import InputOutput.DiscreteTime.Frequency
 public import InputOutput.DiscreteTime.Delay
+public import InputOutput.DiscreteTime.FIR

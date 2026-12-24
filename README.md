@@ -119,3 +119,36 @@ This point evaluation concerns the continuous response, not an arbitrary
 representative of an $L_2$ spectrum. **delay_represents** proves the
 plant representation used by **classical_iqc** for any admissible
 sample embedding. Check.lean also instantiates it for real scalar inputs.
+
+## Arbitrary delays and rectangular FIR plants
+
+[FIR.lean](InputOutput/DiscreteTime/FIR.lean) treats a finite set of tap
+indices $s$ and real matrices $A_r$ with $l$ rows and $m$ columns. In Lean,
+use `Finset.range (N+1)` for the indices 0 through N. Sparse sets work too.
+With zero extension to negative indices,
+
+$$
+(Gx)[n] = \sum_{r\in s,\ r\le n} A_r x[n-r],\qquad
+H(e^{j\omega})=\sum_{r\in s}e^{-jr\omega}A_r.
+$$
+
+1. **shift_apply** and **shift_norm** prove the zero padding convention and
+   the isometry of any nonnegative delay. **dtft_shift** iterates the unit
+   delay law in the frequency space.
+2. **fir_gain** applies the triangle inequality to the truncated outputs in
+   the sequence space. At every horizon N the induced norm is bounded by the
+   sum of the coefficient operator norms. The parameter of GainSq is the
+   square of this sum. Cancellation may make the true gain smaller.
+3. **dtft_tap** moves the complexified coefficient through the convergent
+   Fourier series. **fir_represents** sums the identities on a common
+   full-measure set. **tap_compat** proves the real and complex matrix
+   actions agree on embedded real vectors.
+4. **matrixFIR_iqc** uses these facts to discharge the plant assumptions
+   of **classical_iqc**. The user supplies the nonlinear operator's gain
+   and causality, the multiplier and soft IQC, the uniform strict frequency
+   inequality and well-posedness throughout the homotopy.
+
+The tests in Check.lean use arbitrary two-by-three coefficients at delays
+0 and 2. At index 1 only the direct term contributes. At index 3 both
+terms contribute. A nonzero direct term can produce an algebraic loop,
+so well-posedness remains an explicit hypothesis.
