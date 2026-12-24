@@ -62,3 +62,23 @@ example (A : ℕ → Coeff 2 3) (x : Signal (RVec 3)) :
 example (A : ℕ → Coeff 2 3) (x : Signal (RVec 3)) :
     matrixFIR {0, 2} A x 3 = realTap (A 0) (x 3) + realTap (A 2) (x 1) := by
   simp [matrixFIR, fir_apply]
+
+#print axioms gain_of_global_bound
+#print axioms linear_gain_causal
+#print axioms lti_represents
+#print axioms lti_iqc
+#print axioms convolution_gain
+#print axioms seriesResponse_hasSum
+#print axioms convolution_represents
+#print axioms convolution_iqc
+
+example (G : Signal (RVec 3) →ₗ[ℝ] Signal (RVec 2)) {a : ℝ}
+    (hg : GainSq G a) (ti : TimeInvariant G) :
+    Represents (embed 2) (embed 3) hg (response hg) :=
+  lti_represents hg ti
+
+example (A : ℕ → Coeff 2 3) (ha : Summable (fun n => ‖realTap (A n)‖))
+    (ω : ℝ) (z : CVec 3) :
+    HasSum (fun n : ℕ => Complex.exp (-Complex.I * (ω : ℂ) * n) • complexTap (A n) z)
+      (seriesResponse A (ω : Ω) z) := by
+  simpa only [phase_pow] using seriesResponse_hasSum A ha (ω : Ω) z

@@ -152,3 +152,43 @@ The tests in Check.lean use arbitrary two-by-three coefficients at delays
 0 and 2. At index 1 only the direct term contributes. At index 3 both
 terms contribute. A nonzero direct term can produce an algebraic loop,
 so well-posedness remains an explicit hypothesis.
+
+## Finite-gain LTI plants
+
+[LTI.lean](InputOutput/DiscreteTime/LTI.lean) provides two ways to apply
+the frequency-domain IQC theorem to real rectangular MIMO plants.
+
+**lti_iqc** starts with a real linear map on one-sided sequences, a
+finite-horizon energy estimate and commutation with the unit delay.
+For a linear map the estimate implies causality by applying it to
+$x-P_Nx$ (**linear_gain_causal**). Conversely, a causal map with a
+global squared norm bound on $\ell_2$ satisfies the finite-horizon
+estimate by applying the bound to $P_Nx$ (**gain_of_global_bound**).
+
+The columns of **response** are the $L^2$ Fourier transforms of the
+outputs to unit impulses in each input channel. The identity
+
+$$\widehat{Gx}(\omega)=H(\omega)\widehat x(\omega)$$
+
+holds almost everywhere for each square-summable input. First prove
+it for impulses at time zero, then use delay commutation and linearity
+to cover finite inputs. For general inputs, the truncations and their
+outputs converge in $\ell_2$. The DTFT is an isometry, so both spectra
+converge in $L^2$. A common subsequence converges almost everywhere,
+where the finite-dimensional matrix action is continuous. This proves
+**lti_represents** without an absolute summability assumption. The
+argument uses representatives of the columns up to null sets. It does
+not establish a separate $H^\infty$ norm identity.
+
+**convolution_iqc** starts with real matrix coefficients satisfying
+$\sum_{k=0}^\infty\|A_k\|_{2\to2}<\infty$. The gain bound follows by
+truncating the impulse response at each finite horizon. In this case
+**seriesResponse_hasSum** proves, for every frequency and vector $b$,
+
+$$H(e^{j\omega})b=\sum_{k=0}^\infty e^{-jk\omega} A_k b.$$
+
+**convolution_represents** identifies this response almost everywhere
+with the impulse construction. Both IQC theorems retain the same
+multiplier, uncertainty, scaled soft IQC, uniform strict FDI and
+well-posedness requirements as **classical_iqc**. The uncertainty
+may be nonlinear and time varying.
