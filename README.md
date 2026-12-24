@@ -1,0 +1,67 @@
+# Discrete-time input–output stability in Lean
+
+Lean 4.36.0 and Mathlib v4.36.0. This first development proves the continuation
+argument for the reduced feedback equation. Quadratic separation and the
+frequency-domain IQC theorem remain open.
+
+## Build and check
+
+With Elan installed, run these commands from the repository root.
+
+```sh
+lake exe cache get
+lake build
+lake env lean -DwarningAsError=true Check.lean
+```
+
+The check file contains two real-valued examples and prints axiom dependencies.
+The expected axioms are propext, Classical.choice and Quot.sound.
+
+## Conventions
+
+A signal is a function from the natural numbers to a sample space.
+The truncation $P_N$ keeps samples $0,\ldots,N-1$. Write
+
+$$E_N(x)=\sum_{n=0}^{N-1}\|x[n]\|^2.$$
+
+`GainSq F k` means $k\ge 0$ and $E_N(Fx)\le k E_N(x)$ for every signal
+and every horizon. Thus a norm gain of 3 corresponds to a squared gain of 9.
+For MIMO signals use Euclidean sample spaces when Euclidean energy is intended.
+
+## Reading the proofs
+
+All declarations are in the namespace `DiscreteIQC`.
+
+1. [Energy](InputOutput/DiscreteTime/Energy.lean) connects bounded prefix
+   energies to square summability and proves composition of gains and causality.
+2. [Continuation](InputOutput/DiscreteTime/Continuation.lean) proves the
+   abstract truncation and induction lemmas. In `lift_estimate`, truncate the
+   residual and solve again. Causality of the inverse preserves the prefix.
+3. [Homotopy](InputOutput/DiscreteTime/Homotopy.lean) proves `endpoint`.
+   Let $H=G\circ\Delta$ and $A_t x=x-tH(x)$. Assume $H$ has squared gain
+   $d$ and each $A_t$ has a two-sided causal inverse for $0\le t\le1$.
+   Assume a uniform $k\ge0$ such that for every finite-energy $x$ and every
+   real $b$,
+
+$$
+(\forall N,\ E_N(A_t x)\le b)\quad\Longrightarrow\quad
+(\forall N,\ E_N(x)\le k b).
+$$
+
+Then the inverse of $A_1$ has squared gain $k$. The proof chooses a positive
+integer $M$ with $4kd/M^2\le1$. If $s=t+1/M$, the triangle inequality gives
+
+$$E_N(A_t x)\le 2E_N(A_s x)+2E_N(Hx)/M^2.$$
+
+A bound of $k$ at $t$ gives a provisional bound of $4k$ at $s$.
+This ensures that the inverse at $s$ preserves finite energy. Applying
+`lift_estimate` again restores $k$ before the next step. No finite-horizon
+IQC or incremental gain of the nonlinearity is assumed.
+
+## Next steps
+
+Derive the uniform estimate from a bounded quadratic form, prove the
+two-input feedback bound, and connect the quadratic form to the DTFT.
+The mathematical reference is A. Megretski and A. Rantzer,
+[System Analysis via Integral Quadratic Constraints](https://doi.org/10.1109/9.587335),
+IEEE Transactions on Automatic Control 42 (1997), Theorem 1, Step 2.
