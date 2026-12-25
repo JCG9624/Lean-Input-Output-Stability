@@ -12,9 +12,11 @@ With Elan installed, run these commands from the repository root.
 lake exe cache get
 lake build
 lake env lean -DwarningAsError=true Check.lean
+lake env lean -DwarningAsError=true IQCAudit.lean
+lake env lean -DwarningAsError=true OZFAudit.lean
 ```
 
-The check file contains two real-valued examples and prints axiom dependencies.
+Check.lean tests the library and prints axiom dependencies. IQCAudit.lean checks a stable loop and a well-posed unstable loop, both with a unit delay.
 The expected axioms are propext, Classical.choice and Quot.sound.
 
 ## Conventions
@@ -239,3 +241,77 @@ Use **lti_hInfNorm** for the canonical impulse response, **hInfNorm_eq**
 for any verified representation, or **convolution_hInfNorm** for the
 absolutely summable series. Check.lean tests the unit delay and a
 two-output, three-input convolution.
+
+## O'Shea–Zames–Falb and copositive multipliers
+
+The namespace **DiscreteIQC.OZF** implements the finite-window results of
+Lectures 6–8 of the copositivity study notes and their application to the
+two-disturbance feedback theorem. All dimensions below count actual samples.
+The origin is an extra label only for sorting.
+
+### Exact finite data and certificates
+
+[OZF.lean](InputOutput/DiscreteTime/OZF.lean) treats one real scalar map
+$\phi(0)=0$ with all secant slopes in $[0,1]$. **Slope** requires both
+$\phi$ and $I-\phi$ to be nondecreasing. Write $x=\phi(s)$ and $y=s-x$.
+**K** requires $(x_i-x_j)(y_i-y_j)\ge0$ for every pair including the
+origin. **valid_iff_graph** proves exactness by constructing the interpolant
+
+$$\phi(r)=\max_i\min(x_i,r-y_i).$$
+
+Sort $x+y$ including the anchor. Ties cause no ambiguity since both
+coordinates then coincide. The matrix $L_\sigma$ maps nonnegative adjacent
+gaps back to the original signed time labels, subtracting the cumulative
+gap at the origin. Put $K_\sigma=\operatorname{diag}(L_\sigma,L_\sigma)$.
+
+* **full_iff** proves that $z^\top Pz\ge0$ for all admissible
+  $z=[x;y]$ iff $K_\sigma^\top P K_\sigma$ is copositive for every order.
+  The implementation tests quadratic values, so it also accepts the
+  symmetric part implicitly if the matrix supplied is nonsymmetric.
+* **ozf_iff** proves the corresponding cross-term characterisation
+  for $y^\top Mx$. All off-diagonal entries must be nonpositive and all
+  row and column sums must be nonnegative. Symmetry of $M$ is unnecessary.
+* **ozf_cop_iff** connects the two using the symmetric block with lower-left
+  $M/2$, upper-right $M^\top/2$ and zero diagonal blocks.
+
+### A strict separation at two samples
+
+[COPExample.lean](InputOutput/DiscreteTime/COPExample.lean) checks the
+Lecture 8 example attributed there to Kharitenko. Take
+$P=[I,B^\top;B,I]$ with $B=[3/4,1;-2,3/4]$. **Example.certificate**
+proves validity. **Example.beyond** excludes a PSD remainder after
+subtracting any valid OZF cross term. In our normalisation the test
+$x=(1,0),y=(0,1)$ forces $M_{21}\le-2$. The row sum then gives
+$M_{22}\ge2$. At $x=(0,1),y=(-1,1/4)$ the full form is $7/16$ while
+the cross term is at least $1/2$. These are tests of global PSD.
+This separation concerns finite forms. It does not by itself separate
+classes of plants certified stable.
+
+### From overlapping windows to feedback stability
+
+[WindowIQC.lean](InputOutput/DiscreteTime/WindowIQC.lean) uses arbitrary
+delays $d_i\ge0$ and zero prehistory. **hard_prefix** proves every
+finite sum on unrestricted inputs. **window_sum** proves convergence
+of the full sum on square-summable pairs. **soft** proves the scaled
+IQC for every $0\le t\le1$, using $x=t\phi(v)$ and $y=v-x$.
+
+For $v=Gw+f$ and $w=\phi(v)+e$, let $p_i=e^{-j\omega d_i}$.
+The plant test in **cop_frequency** uses $z=[p b;p(G-1)b]$ and
+$\operatorname{Re}(z^*Pz)\le-\varepsilon |b|^2$ for every complex $b$
+almost everywhere. **ozf_scalar** reduces this to
+
+$$\operatorname{Re}\big(\overline{1-G(e^{j\omega})}\,p^*Mp\big)
+\ge\varepsilon>0.$$
+
+Both theorems require a causal linear finite-gain plant with a verified
+frequency representation and well-posedness along the homotopy. Both
+conclude a uniform finite-horizon gain bound with both disturbances.
+The scalar frequency inequality uses the positive feedback convention.
+
+[OZFAudit.lean](OZFAudit.lean) checks the signed three-sample value 41
+and proves stability for clipping to $[-1,1]$, $G=z^{-1}/4$, and
+$p^*Mp=2-e^{-j\omega}$ with margin $1/4$. The proof constructs the
+causal inverse recursively for every homotopy parameter.
+
+The scope is finite windows of arbitrary size. There is no numerical
+copositivity solver or claim of a converse for robust stability here.

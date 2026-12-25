@@ -111,3 +111,15 @@ example (A : ℕ → Coeff 2 3) (ha : Summable (fun n => ‖realTap (A n)‖))
     {γ : ℝ} (hγ : 0 ≤ γ) :
     GainSq (convolution A) (γ^2) ↔ hInfNorm (seriesResponse A) ≤ γ :=
   gainSq_iff_hInfNorm_le _ (convolution_ti A) (convolution_represents A ha) hγ
+
+#print axioms OZF.valid_iff_graph
+#print axioms OZF.ozf_iff
+#print axioms OZF.full_iff
+#print axioms OZF.ozf_cop_iff
+#print axioms OZF.Example.certificate
+#print axioms OZF.Example.beyond
+#print axioms OZF.hard
+#print axioms OZF.soft
+#print axioms OZF.cop_frequency
+#print axioms OZF.ozf_scalar
+#print axioms OZF.hard_prefix

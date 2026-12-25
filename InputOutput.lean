@@ -7,3 +7,5 @@ public import InputOutput.DiscreteTime.Delay
 public import InputOutput.DiscreteTime.FIR
 public import InputOutput.DiscreteTime.LTI
 public import InputOutput.DiscreteTime.HInfinity
+public import InputOutput.DiscreteTime.COPExample
+public import InputOutput.DiscreteTime.WindowIQC
