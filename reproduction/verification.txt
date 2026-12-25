@@ -1,0 +1,8 @@
+PASS: 120 orderings. Every PSD remainder strictly exceeds 9000 I.
+PASS: six zero diagonal sums, Q > 9000 I. FDI margin at least 54000/1369
+PASS: 8282 times dual value on 1 = -73002 + 20932 sqrt(5) < 0
+PASS: 8282 times dual value on 1-q^1 = -194655 + 50130 sqrt(5) < 0
+PASS: 8282 times dual value on 1-q^2 = 24315 + -13286 sqrt(5) < 0
+PASS: 8282 times dual value on 1-q^3 = -128325 + 41282 sqrt(5) < 0
+PASS: 8282 times dual value on 1-q^4 = -66345 + 26534 sqrt(5) < 0
+All exact checks passed.
