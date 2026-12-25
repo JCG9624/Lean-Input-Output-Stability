@@ -4,10 +4,22 @@ Lean 4.36.0 and Mathlib v4.36.0. The [quadratic separator](InputOutput/DiscreteT
 and continuation argument prove finite gain of the reduced feedback inverse.
 The [feedback theorem](InputOutput/DiscreteTime/Feedback.lean) extends this to both disturbances. The [frequency-domain theorem](InputOutput/DiscreteTime/Frequency.md) derives the time-domain form using Parseval.
 
+## Full COP equivalence and one destabilising nonlinearity
+
+[The Lean theorem](InputOutput/DiscreteTime/COPEquivalence.lean) connects failure
+of every strict full COP multiplier to the existence of **one** bounded continuous
+slope-restricted function and **one** finite-energy disturbance whose unique output
+has infinite energy and tends to zero. It covers real strictly proper scalar
+convolutions with absolutely summable impulse response and any positive slope bound.
+
+The [proof guide](COP-Equivalence.md) explains the separation argument, the
+quantifiers on the window length, and how to reproduce the Lean audits.
+
 ## Research reports and periodic duality
 
 | Document | PDF | LaTeX | Verification |
 | --- | --- | --- | --- |
+| From CP certificates to one destabilising nonlinearity | [Report](COP-Recovery.pdf) | [Source](COP-Recovery.tex) | [Separation](InputOutput/DiscreteTime/COPSeparation.lean), [recovery](InputOutput/DiscreteTime/RecoveryCP.lean) and [equivalence audit](EquivalenceAudit.lean) |
 | Technical report on the COP converse and its relation to previous work | [Report](COP-Technical-Report.pdf) | [Source](COP-Technical-Report.tex) | [Reproduction guide](reproduction/README.txt) |
 | COP duality and the minimum window length for Kharitenko’s Example 2 at slope 2 | [Note](COP-Duality.pdf) | [Source](COP-Duality.tex) | [Three-sample obstruction](reproduction/verify_three.py) and [four-sample certificate](reproduction/verify_four.py) |
 | Periodic duality, finite-period tests and worst-case gain | [Note](Periodic-Duality.pdf) | [Source](Periodic-Duality.tex) | [Lean proof](InputOutput/DiscreteTime/Periodic.lean) and [axiom audit](PeriodicAudit.lean) |
@@ -19,9 +31,8 @@ admissible nonlinearity at each period. The theorem `single_period_iff` gives a
 stability test at one period when the minimum residual clears an explicit tail bound.
 
 The periodic note distinguishes the Lean proofs from the paper proof of the
-quantitative gain estimate. The finite-window duality argument and numerical
-examples are documented separately from the formalisation. To reproduce the
-exact arithmetic checks, run both Python scripts from the repository root.
+quantitative gain estimate. The numerical examples are documented separately. To reproduce the
+exact arithmetic checks, run the verification scripts under `reproduction/`.
 They need only the Python 3 standard library.
 
 ```sh

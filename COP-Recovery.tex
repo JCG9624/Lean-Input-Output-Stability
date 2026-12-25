@@ -1,0 +1,205 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,top=24mm,bottom=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs,array,xcolor,fancyhdr}
+\definecolor{navy}{HTML}{15334B}
+\definecolor{teal}{HTML}{006D68}
+\definecolor{ice}{HTML}{EBF5F4}
+\definecolor{muted}{HTML}{455E70}
+\usepackage[colorlinks=true,urlcolor=teal,linkcolor=teal,pdftitle={From completely positive certificates to one destabilising nonlinearity}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{muted}DISCRETE-TIME ABSOLUTE STABILITY}
+\fancyhead[R]{\small\sffamily\color{teal}THEOREM 1 VERIFIED IN LEAN}
+\fancyfoot[L]{\small\sffamily\color{muted}COP duality \enspace / \enspace Constructive converse}
+\fancyfoot[R]{\small\sffamily\color{teal}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{7pt}\setlength{\belowdisplayskip}{7pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.22}
+\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\col}{\operatorname{col}}
+\newcommand{\COP}{\operatorname{COP}}
+\newcommand{\hd}[1]{\par\smallskip{\large\bfseries\color{navy}#1\par}\nobreak}
+\newcommand{\pagehead}[2]{\newpage{\small\sffamily\bfseries\color{teal}#1\par}\vspace{2pt}{\LARGE\bfseries\color{navy}#2\par}\vspace{2pt}}
+\newcommand{\panel}[1]{\par\smallskip\noindent\begingroup\setlength{\fboxsep}{10pt}\colorbox{ice}{\parbox{\dimexpr\linewidth-20pt\relax}{#1}}\endgroup\par\smallskip}
+\newcommand{\key}[1]{{\sffamily\bfseries\color{teal}#1}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\rev}{ef842e458c443c9e7630bfa616b9499dce2ac620}
+\newcommand{\graph}{\mathcal S}
+\newcommand{\cn}{\mathcal C}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\en}[1]{\norm{#1}_2}
+\newcommand{\hh}{\norm{h}_1}
+\newcommand{\MM}{\mathcal M}
+\newcommand{\CP}{\operatorname{CP}}
+\begin{document}
+{\small\key{DISCRETE-TIME LUR'E SYSTEMS \quad / \quad 25 DECEMBER 2026}}\par
+{\LARGE\bfseries\color{navy}From completely positive certificates to\\one destabilising nonlinearity\par}
+\medskip
+The question is whether the graph factors in a COP dual certificate can produce one scalar function and one finite-energy disturbance with an infinite-energy output. Different factors can require incompatible interpolants. The construction below resolves this by rescaling selected finite graphs and repeating their trajectories.
+
+\hd{Setting}
+Consider positive feedback from rest on $\mathbb N_0$,
+\[
+ s=Gy+d,\qquad y_t=\varphi(s_t),\qquad
+ (Gy)_t=\sum_{k=0}^t h_k y_{t-k},\qquad h_0=0,\quad h\in\ell_1(\R).
+\]
+Fix $\kappa>0$ and write $\alpha=1/\kappa$. The admissible functions fix zero and have every incremental slope in $[0,\kappa]$. Strict properness gives existence and uniqueness by recursion, even when $y$ is outside $\ell_2$. Throughout, full COP means the exact cone of all real symmetric forms valid on the anchored graph samples of page 2.
+
+\panel{\key{Theorem 1.} Under these hypotheses the following are equivalent.
+\begin{enumerate}
+\setlength{\itemsep}{2pt}
+\item No finite window admits a strict full COP multiplier.
+\item Exact completely positive dual certificates exist at arbitrarily large window lengths.
+\item There are a single admissible $\varphi$ and a single $d\in\ell_2$ for which the unique output $y$ is outside $\ell_2$.
+\item There is no common finite prefix gain over the slope class.
+\end{enumerate}
+In (3) one can take $\varphi$ bounded and continuous, and $y_t\to0$. No periodicity or prescribed form of the nonlinearity is assumed.}
+
+\hd{Proof structure and status}
+Finite-dimensional separation and padding give (1) $\Leftrightarrow$ (2). The construction below proves (2) $\Rightarrow$ (3) directly. Implication (3) $\Rightarrow$ (4) is immediate. Implication (4) $\Rightarrow$ (1) uses the established full COP sufficiency theorem [1]. A prefix gain means $\en{y_{[0,T)}}\le\gamma\en{d_{[0,T)}}$ for every horizon and disturbance.
+
+For finite spectral mixtures, see the Lean theorem \code{Recovery.equivalence}. It uses a signed convex hull. A certificate at one length alone does not imply instability.
+
+\pagehead{01 \quad / \quad CERTIFICATES}{What is supplied by the dual problem?}
+Use the physical output $y$ and the residual coordinate $x=s-\alpha y$. For $N$ samples append $y_N=x_N=0$ for comparisons only. Let
+\[
+ \graph_N=\{z=\col(y,x)\in\R^{2N}:
+ (y_i-y_j)(x_i-x_j)\ge0\quad(0\le i,j\le N)\}.
+\]
+This is exactly the set of admissible graph samples. Sorting by $y$ and breaking ties by $x$ gives a common order. In that order $s=x+\alpha y$ increases by at least $\alpha$ times the corresponding increase of $y$. Equal inputs force equal outputs, so one can interpolate the points $(s_i,y_i)$, including the origin.
+
+\hd{The factorisation}
+Let $H(\omega)=\sum_{k\ge0}h_k e^{-\ii k\omega}$, $v_N=(e^{\ii j\omega})_{j=0}^{N-1}$ and
+\[
+ Z_N=\col(v_N,(H-\alpha)v_N),\qquad R_N=\Re(Z_NZ_N^*).
+\]
+Using chronological delays instead multiplies $Z_N$ by a common phase and leaves $R_N$ unchanged. An exact length-$N$ certificate is a finitely supported probability measure $\mu_N$ on the frequency circle and a finite decomposition
+\[
+ \boxed{ \int R_N(\omega)\,d\mu_N(\omega)
+    =\sum_{\ell=1}^{m_N}z_\ell z_\ell^\top,\qquad z_\ell\in\graph_N. }\tag{1}
+\]
+Positive coefficients are absorbed into $z_\ell$. Equivalently the right side belongs to $\cn_N=\sum_\sigma K_\sigma\CP_{2N}K_\sigma^\top$, where $K_\sigma$ reconstructs values from nonnegative successive gaps in a common anchored ordering. A CP factor $u\ge0$ yields $z=K_\sigma u$. Merely positive semidefinite and entrywise nonnegative blocks do not supply this decomposition.
+
+\hd{Why the alternative is exact}
+The cone $\cn_N$ is closed since its trace-one base is the convex hull of the compact set of $zz^\top$ with $z\in\graph_N$, $\en z=1$. The continuous curve $R_N$ has compact convex hull. If the two sets are disjoint, strict separation gives $P\in\cn_N^*$ with $\sup_\omega Z_N^*PZ_N<0$. Otherwise their intersection gives (1) by finite convex combinations. A strict multiplier can be padded to every larger length, proving the equivalence of (1) and (2) in Theorem 1.
+
+\panel{\key{No compatibility requirement.} The measures and the factors may change with $N$. The extraction below uses only the equality of second moments within each window. It does not require a common factorisation, a common grid or a rank-one moment matrix.}
+
+\pagehead{02 \quad / \quad EXTRACTION}{One graph factor with a small full residual}
+Let $E_N$ extend an $N$-vector by zero on the rest of $\mathbb N_0$. Define
+\[
+ L_N z=E_N(x+\alpha y)-G E_Ny,\qquad
+ \eta_N=\sum_{k\ge0}|h_k|\sqrt{\frac{2\min(k,N)}{N}} .
+\]
+Dominated convergence gives $\eta_N\to0$. Computing this residual includes the plant response \emph{after} the window ends. That extra energy is essential when we later concatenate trajectories.
+
+\panel{\key{Lemma 1.} Any factorisation (1) has at least one factor with $y_\ell\ne0$ satisfying
+\[
+ \en{L_Nz_\ell}\le\eta_N\en{y_\ell}.\tag{2}
+\]
+Thus a finite certificate already gives an explicit graph and a lower bound $1/\eta_N$ on the worst-case gain when $\eta_N>0$.}
+
+\hd{Proof}
+Let $w_N$ denote the indicator of $\{0,\ldots,N-1\}$ on the integers. For the complex extension of $L_N$ we have
+\[
+ (L_N Z_N)_t
+ =e^{\ii t\omega}\sum_{k\ge0} h_k e^{-\ii k\omega}
+                [w_N(t)-w_N(t-k)] .
+\]
+The indicator and its shift differ on exactly $2\min(k,N)$ indices. By the triangle inequality,
+\[
+ \en{L_NZ_N}\le\sum_{k\ge0}|h_k|\sqrt{2\min(k,N)}=\sqrt N\,\eta_N .
+\]
+Pair (1) with the real Gram matrix $L_N^*L_N$ and then with the projection onto the first $N$ coordinates. Since both matrices are real symmetric,
+\[
+ \sum_\ell\en{L_Nz_\ell}^2
+ =\int\en{L_NZ_N}^2\,d\mu_N\le N\eta_N^2,\qquad
+ \sum_\ell\en{y_\ell}^2=N .
+\]
+Discarding zero-output factors cannot increase the numerator. The weighted average of the remaining squared ratios is at most $\eta_N^2$, proving (2). \hfill$\square$
+
+\hd{Which factor should be selected?}
+Choose a nonzero-output factor minimising the ratio in (2), then normalise its output to unit energy norm. If the impulse response is infinite, the score can be bounded with $G^{(m)}$ truncated after lag $m$. The error in the ratio is at most $\sum_{k>m}|h_k|$ by Young's inequality. No search over sample permutations is needed once the graph factors are available.
+
+\pagehead{03 \quad / \quad ASSEMBLY}{One function and one disturbance}
+Set $\epsilon_n=2^{-n}$ for $n\ge1$. By Lemma 1 select one finite block at each stage with unit output norm and residual at most $\epsilon_n$. All blocks below are understood to be zero extended when convolution is applied.
+
+\hd{Step 1. Make the graph data compatible with smaller copies}
+Within a block replace $(y,x)$ by
+\[
+ (\tilde y,\tilde x)=(y+\delta x,\ x+\delta y),\qquad \delta>0 .
+\]
+Every pairwise difference originally has components of the same weak sign. After this change the components have the same strict sign unless both differences were zero. This includes comparisons with the anchor. Normalise both vectors by $\en{\tilde y}$. Continuity at $\delta=0$ permits a sufficiently small $\delta$ to keep the new residual at most $2\epsilon_n$. Write $(y_n,x_n)$ for these vectors and $s_n=x_n+\alpha y_n$. The value of $\kappa$ has not changed.
+
+\hd{Step 2. Place the blocks on one graph}
+Choose an integer $M_n$ and scale all samples of this block by $c_n=M_n^{-1/2}$. Require both absolute coordinates of every new nonzero pair to be smaller than every earlier nonzero absolute coordinate, and at most $2^{-n}$. This is possible since at each stage there are finitely many earlier points, all with both coordinates nonzero except the origin. For points of the same sign the earlier point dominates in absolute value in both coordinates. Opposite signs are automatically ordered.
+
+Hence the union of the scaled pairs is similarly ordered and anchored. The corresponding points $(c_ns_{n,j},c_ny_{n,j})$ have only the origin as a possible accumulation point. Interpolate linearly across gaps and extend constantly outside the extreme inputs. This defines one bounded admissible $\varphi$ on $\R$.
+
+\hd{Step 3. Recover energy by repetition and control the tails}
+Choose $m_n$ so $\norm{G-G^{(m_n)}}_{2\to2}\le\epsilon_n$ by the $\ell_1$ tail bound. In stage $n$ place $M_n$ copies of $(c_ns_n,c_ny_n)$ separated by at least $m_n$ zeros. Call the resulting stage $(S_n,Y_n)$. Then $\en{Y_n}=1$. Truncated residuals of the copies have disjoint support, so
+\[
+ \en{S_n-G^{(m_n)}Y_n}
+ =\sqrt{M_n}c_n\en{s_n-G^{(m_n)}y_n}\le3\epsilon_n,\qquad
+ \en{S_n-GY_n}\le4\epsilon_n .
+\]
+Place the stages successively without overlap. Their unit output energies sum to infinity. The shifted full residuals sum absolutely in $\ell_2$ since $\sum_n4\epsilon_n<\infty$. By causality, at each time this sum equals $d=s-Gy$. Every sample satisfies $y=\varphi(s)$, including zeros. Thus $d\in\ell_2$, $y\notin\ell_2$ and $y_t\to0$. \hfill$\square$
+
+\pagehead{04 \quad / \quad EXAMPLE}{Failure without a periodic orbit of the final function}
+Take $G(z)=z^{-1}$ and $\kappa=1$. At every length the unit mass at DC gives a rank-one certificate with $y=\mathbf1$ and $x=0$. Its zero-extended residual consists of a leading $1$ and a trailing $-1$, attaining the estimate $\eta_N=\sqrt{2/N}$.
+
+\hd{An explicit sequence of compatible graph points}
+For $n=1,2,\ldots$ choose $a_n=2^{-n}$ and $N_n=4^n$. Scale the constant atom to $y=a_n$ and change $x$ to $a_n^2$ throughout this block. Thus $s=a_n+a_n^2$. One admissible function through all these points is
+\[
+ \varphi(s)=
+ \begin{cases}
+ 0,&s\le0,\\[1mm]
+ (\sqrt{1+4s}-1)/2,&0<s\le3/4,\\[1mm]
+ 1/2,&s>3/4.
+ \end{cases}
+\]
+It fixes zero, has slopes in $[0,1]$, and $\varphi(a_n+a_n^2)=a_n$. Each block is followed by one zero sample of $s$ and $y$. Since $d_t=s_t-y_{t-1}$ from rest, the disturbance within a block and its final zero sample is
+\[
+ \big(a_n+a_n^2,\ \underbrace{a_n^2,\ldots,a_n^2}_{N_n-1},\ -a_n\big).
+\]
+The corresponding energies are
+\[
+ \en{Y_n}^2=N_na_n^2=1,\qquad
+ \en{d_n}^2=3a_n^2+2a_n^3,\qquad
+ \en d^2=\sum_{n\ge1}(3\,4^{-n}+2\,8^{-n})=\frac97 .
+\]
+In this display $d_n$ denotes the entire $n$th disturbance block. The resulting output has infinite energy. Yet $|\varphi(s)|<|s|$ whenever $s\ne0$, so the unforced recursion for this particular function has no nonzero periodic orbit.
+
+\panel{\key{Interpretation.} A nonzero periodic orbit is sufficient to demonstrate a loss of finite gain. The constructed function shows that finite-energy stability can also fail through arbitrarily long, low-amplitude responses. This example makes no claim that the plant lacks a periodic witness for other functions in the class.}
+
+\hd{A check with incompatible interpolants}
+For $G=(-q+3q^2)/2$, $q=z^{-1}$ and $\kappa=1$, put equal spectral masses at DC and $\pi$. The responses are $1$ and $2$. With $v_j=(-1)^j$, (1) is the sum of the outer products of $(\mathbf1,0)$ and $(v/2,v/2)$ weighted by $1/2$ and $2$. At input one the first graph requires output one, the second requires $1/2$. The accompanying \code{reproduction/verify_recovery.py} checks the ordering after perturbation and scaling for six alternating selections, and the energy formulas above for eight stages.
+
+\pagehead{05 \quad / \quad CONSEQUENCES}{What the construction settles}
+\hd{A single-function characterisation}
+Under the standing assumptions the following properties are equivalent.
+\begin{enumerate}
+\item A common finite prefix gain exists over the entire slope class.
+\item For every fixed admissible function and every $d\in\ell_2$, the output belongs to $\ell_2$.
+\end{enumerate}
+The forward implication follows by taking limits in the prefix inequality. The reverse follows by contraposition from Theorem 1. The construction uses the ability to interpolate arbitrarily many graph samples on increasingly small amplitude scales. It does not automatically extend to a prescribed family with finitely many parameters.
+
+\hd{Attainment at the true slope margin}
+Suppose $0<\kappa_{\rm AS}<\infty$. The set of stable slope bounds is open on the right. Indeed if $\kappa$ has common gain $\gamma$, take $\kappa'>\kappa$ and $r=\kappa/\kappa'$. For a solution at $\kappa'$, the output $ry$ is generated by $r\varphi$ in the smaller class with disturbance $d+(1-r)Gy$. On every prefix of length $T$,
+\[
+ [r-\gamma(1-r)\hh]\,\norm y_{[0,T)}
+ \le\gamma\norm d_{[0,T)} .
+\]
+The coefficient is positive for $r$ close enough to one. Hence the finite margin itself is outside the stable set. Applying Theorem 1 there yields a function whose Lipschitz constant is exactly $\kappa_{\rm AS}$. A smaller constant would contradict stability below the margin.
+
+\hd{Limits of the result}
+A single arbitrary finite certificate yields a quantitative gain lower bound, and an unbounded sequence gives the construction. An exceptional finite certificate supported on a matching periodic grid can already give an exact orbit [2]. The proof does not supply an efficient general CP factorisation algorithm, a finite description of every critical nonlinearity, or a method to compute the unknown margin in finitely many steps. In particular it does not prove that a one-sided saturation is optimal in general.
+
+\hd{Supporting project material}
+{\small
+[1] \href{https://github.com/JCG9624/Lean-Input-Output-Stability/blob/34afb4cef6a763695db69bf3369fafb81dee8dcc/InputOutput/DiscreteTime/IOConverse.lean}{Input--output equivalence in Lean}, \code{DiscreteIQC.IO.physical_iff}. The library uses $w=y/\kappa$ and plant $\kappa G$. This is an invertible change of graph coordinates.\par
+[2] \href{https://github.com/JCG9624/Lean-Input-Output-Stability/blob/34afb4cef6a763695db69bf3369fafb81dee8dcc/COP-Duality.pdf}{Duality for full copositive multipliers}, fixed-window alternative and periodic-grid special case.\par
+[3] \href{https://github.com/JCG9624/Lean-Input-Output-Stability/blob/34afb4cef6a763695db69bf3369fafb81dee8dcc/Periodic-Duality.pdf}{Periodic duality for absolute stability}, approximate periodic witnesses. The present proof proceeds directly from (1), without invoking periodic approximation.}
+\end{document}
