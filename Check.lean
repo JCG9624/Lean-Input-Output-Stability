@@ -123,3 +123,23 @@ example (A : ℕ → Coeff 2 3) (ha : Summable (fun n => ‖realTap (A n)‖))
 #print axioms OZF.cop_frequency
 #print axioms OZF.ozf_scalar
 #print axioms OZF.hard_prefix
+#print axioms Converse.prefix_iff
+#print axioms Converse.converse
+#print axioms Converse.free_plant
+#print axioms Converse.sufficient
+#print axioms Converse.robust_iff
+#print axioms Converse.one_window_iff
+#print axioms Converse.Example.stable
+#print axioms Converse.Example.robust
+#print axioms Converse.contractive_iff
+#print DiscreteIQC.Converse.Schur
+#check DiscreteIQC.Converse.schur_iff
+#print axioms DiscreteIQC.Converse.power_of_schur
+#print axioms DiscreteIQC.Converse.power_iff
+#print axioms DiscreteIQC.Converse.schur_iff
+#check DiscreteIQC.IO.physical_iff
+#print axioms DiscreteIQC.IO.prefix_iff
+#print axioms DiscreteIQC.IO.boundary_identity
+#print axioms DiscreteIQC.IO.necessity
+#print axioms DiscreteIQC.IO.convolution_iff
+#print axioms DiscreteIQC.IO.physical_iff

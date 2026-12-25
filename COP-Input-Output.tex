@@ -1,0 +1,87 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,top=21mm,bottom=22mm]{geometry}
+\usepackage{amsmath,amssymb,xcolor}
+\definecolor{ink}{HTML}{153D59}
+\definecolor{accent}{HTML}{006862}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\newcommand{\R}{\mathbb R}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\head}[1]{\par\smallskip{\large\sffamily\bfseries\color{ink}#1}\par}
+\newcommand{\tagline}[1]{{\sffamily\small\color{accent}DISCRETE-TIME IQCs\hfill #1}\par\vspace{4pt}{\color{accent}\hrule}\vspace{9pt}}
+\newcommand{\labeltext}[1]{\textbf{\color{accent}#1}}
+\newcommand{\ttl}[1]{{\LARGE\bfseries\color{ink}#1\par}}
+\begin{document}
+\tagline{DISCRETE TIME \quad / \quad THEOREM}
+\ttl{An input--output converse for full COP multipliers}
+A single finite window suffices to certify uniform finite-energy stability for the entire scalar slope-restricted class. The proof works directly with convolution, including plants with no finite-dimensional realisation.
+
+\head{Plant and feedback class}
+Let $G_1$ be convolution from rest with a real impulse response $h$ satisfying
+\[
+ h_0=0,\qquad \sum_{k=0}^{\infty}|h_k|<\infty .
+\]
+Consider positive feedback $s=G_1y+d$, $y_t=\varphi(s_t)$. Fix $\kappa>0$. The same function $\varphi:\R\to\R$ acts at every sample, with $\varphi(0)=0$ and all secant slopes in $[0,\kappa]$. Strict properness gives a unique solution by forward recursion.
+
+Normalise the output by setting $w=y/\kappa$, $x=s-w$ and $G=\kappa G_1$. Thus $s=Gw+d$. Write $a_k=\kappa h_k$ and $H(\omega)=\sum_{k\geq0}a_k e^{-\mathrm{i}k\omega}$.
+Throughout, the block order is \textbf{normalised output first, residual second}. Each window runs from oldest to newest.
+
+\head{Theorem \enspace\textnormal{The following statements are equivalent.}}
+\labeltext{A. Uniform finite-energy input--output stability.}
+There is a $\gamma>0$ such that, for every admissible $\varphi$, every disturbance $d$ and every integer $T\geq1$,
+\begin{equation}
+ \sum_{t=0}^{T-1}|y_t|^2\leq\gamma^2\sum_{t=0}^{T-1}|d_t|^2. \tag{1}
+\end{equation}
+
+\labeltext{B. A full-block COP multiplier with strict frequency separation.}
+There exist $N\geq1$, a real symmetric $P\in\R^{2N\times 2N}$ and $\varepsilon>0$ satisfying both tests below.
+
+\textit{Nonlinearity test.} Take $W,X\in\R^N$, $z=(W^\top,X^\top)^\top$, and include a further anchor $W_N=X_N=0$. Require
+\begin{equation}
+ (W_i-W_j)(X_i-X_j)\geq0\quad(0\leq i,j\leq N)
+ \quad\Longrightarrow\quad z^\top Pz\geq0 . \tag{2}
+\end{equation}
+For each common ordering of the anchored samples, express $z$ as a linear function of the two vectors of nonnegative successive gaps. Condition (2) says exactly that the resulting matrix is copositive for every ordering.
+
+\textit{Plant test.} Put $v_N(\omega)=(e^{-\mathrm{i}(N-1)\omega},\ldots,e^{-\mathrm{i}\omega},1)^\top$. For almost every $\omega\in(-\pi,\pi]$, require
+\begin{equation}
+ Z_N(\omega)^*PZ_N(\omega)\leq-\varepsilon,\qquad
+ Z_N(\omega)=\begin{bmatrix}v_N(\omega)\\(H(\omega)-1)v_N(\omega)\end{bmatrix}. \tag{3}
+\end{equation}
+The construction on the next page gives (3) at \emph{every} frequency. The same matrix and margin work for all horizons and all admissible nonlinearities.
+
+\labeltext{Scope.} Neither a minimal realisation nor a storage function enters the theorem. The multiplier is a general full block. Necessity for classical OZF multipliers does not follow.
+\newpage
+\tagline{DISCRETE TIME \quad / \quad PROOF}
+\ttl{The finite-window boundary error}
+\head{1 \quad An exact test on one prefix}
+Let $G_N$ be the lower triangular Toeplitz matrix with entries $a_{i-j}$ for $i\geq j$ and zero otherwise, indexed from zero. Put $g=\gamma^2/\kappa^2$ and
+\begin{equation}
+ D_N=[\,I-G_N\quad I\,],\qquad J_N=[\,I\quad0\,],\qquad
+ P_N(g)=gD_N^\top D_N-J_N^\top J_N. \tag{4}
+\end{equation}
+Then $z^\top P_N(g)z=g\norm{W+X-G_NW}^2-\norm W^2$. A trajectory satisfies the ordering inequalities in (2) because $w$ and $s-w$ are nondecreasing functions of $s$.
+
+Conversely, given such an anchored pair, put $S=W+X$. Every pairwise difference satisfies $\Delta S\,\Delta W\geq(\Delta W)^2$. Thus equal $S$ values give equal $W$ values and all secants have slopes in $[0,1]$. Interpolate through the samples and the origin to obtain a single admissible normalised function. The disturbance $D_Nz$ reproduces this prefix exactly. Consequently, (1) at $T=N$ is equivalent to (2) for $P_N(g)$.
+
+\head{2 \quad Uniform control of the boundary}
+Write $H_j(\omega)=\sum_{k=0}^{j}a_k e^{-\mathrm{i}k\omega}$ and $r_j=\sum_{k>j}|a_k|$.
+Row $j$ of $G_Nv_N$ contains only the first $j+1$ taps. It equals $(v_N)_jH_j$. Hence the exact frequency-domain identity is
+\begin{equation}
+ Z_N^*P_N(g)Z_N
+ =g\sum_{j=0}^{N-1}|H-H_j|^2-N
+ \leq g\sum_{j=0}^{N-1}r_j^2-N . \tag{5}
+\end{equation}
+Absolute summability gives $r_j\to0$, so the Ces\`aro averages of $r_j^2$ tend to zero. Choose any positive integer $N$ satisfying
+\[
+ \boxed{\displaystyle \frac{g}{N}\sum_{j=0}^{N-1}r_j^2\leq\frac12 .}
+\]
+Equation (5) gives (3) with $\varepsilon=N/2$. This proves necessity. The argument needs no bound on $\sum_j r_j^2$ over an infinite horizon.
+
+\head{3 \quad Why the gain is uniform}
+For $\tau\in[0,1]$, set $w=\tau\varphi(s)/\kappa$. Each zero-padded window satisfies (2). Summing and applying Parseval gives a nonnegative quadratic form on the nonlinear graph. By (3) it is at most $-\varepsilon\norm w_2^2$ on the plant graph $s=Gw$.
+
+Quadratic separation therefore gives $\norm s_2\leq C\norm{s-Gw}_2$ for finite-energy $s$, with $C$ depending only on the plant bound, the form and $\varepsilon$. The causal inverse exists at every $\tau$ by strict properness. The IQC continuation argument from $\tau=0$ to $1$ transfers this estimate to every finite prefix. Since $|y_t|\leq\kappa|s_t|$, (1) follows with $\gamma=\kappa C$.
+
+\small\labeltext{Lean.} \texttt{DiscreteIQC.IO.physical\_iff} proves the equivalence. The intermediate results \texttt{prefix\_iff}, \texttt{boundary\_identity} and \texttt{necessity} establish the construction.
+\end{document}

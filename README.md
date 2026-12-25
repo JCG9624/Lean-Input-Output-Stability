@@ -4,6 +4,23 @@ Lean 4.36.0 and Mathlib v4.36.0. The [quadratic separator](InputOutput/DiscreteT
 and continuation argument prove finite gain of the reduced feedback inverse.
 The [feedback theorem](InputOutput/DiscreteTime/Feedback.lean) extends this to both disturbances. The [frequency-domain theorem](InputOutput/DiscreteTime/Frequency.md) derives the time-domain form using Parseval.
 
+## Finite-window copositive converse
+
+Start with the [input–output theorem](COP-Input-Output.pdf) and its
+[Lean proof](InputOutput/DiscreteTime/IOConverse.lean). For strictly proper real
+convolution with an absolutely summable impulse response, the theorem equates
+uniform finite-energy stability over a scalar slope-restricted class with
+a finite-window full copositive multiplier and strict frequency separation.
+
+| Result | PDF | LaTeX | Lean |
+| --- | --- | --- | --- |
+| Direct input–output equivalence | [Note](COP-Input-Output.pdf) | [Source](COP-Input-Output.tex) | [IOConverse](InputOutput/DiscreteTime/IOConverse.lean) |
+| Schur realisations | [Note](COP-Schur.pdf) | [Source](COP-Schur.tex) | [Schur](InputOutput/DiscreteTime/Schur.lean) |
+| Quadratic storage construction | [Note](COP-Converse.pdf) | [Source](COP-Converse.tex) | [Converse](InputOutput/DiscreteTime/Converse.lean) |
+
+The input–output proof uses normalised output first. The state-space proofs
+use residual first. The results concern full copositive multipliers.
+
 ## Build and check
 
 With Elan installed, run these commands from the repository root.
@@ -14,6 +31,7 @@ lake build
 lake env lean -DwarningAsError=true Check.lean
 lake env lean -DwarningAsError=true IQCAudit.lean
 lake env lean -DwarningAsError=true OZFAudit.lean
+lake env lean -DwarningAsError=true IOAudit.lean
 ```
 
 Check.lean tests the library and prints axiom dependencies. IQCAudit.lean checks a stable loop and a well-posed unstable loop, both with a unit delay.
@@ -315,3 +333,75 @@ causal inverse recursively for every homotopy parameter.
 
 The scope is finite windows of arbitrary size. There is no numerical
 copositivity solver or claim of a converse for robust stability here.
+
+## Lecture 14. Finite-window full COP converse
+
+[Converse.lean](InputOutput/DiscreteTime/Converse.lean) works in
+`DiscreteIQC.Converse`. The real scalar loop starts from rest, with
+p⁺ = A p + B y, s = C p + w, y = φ(s), x = s − b y, b = 1/κ > 0.
+The same φ fixes zero and has slopes in [0,κ]. Both bφ and id − bφ
+are monotone. Windows contain x first, then y, oldest first within each group.
+
+* `Robust` asks for one positive squared gain g with Σ y² ≤ g Σ w²
+  on every finite prefix for every allowed φ. Quantifying over s covers
+  the trajectories by taking w = s − Cp. Strict properness makes the
+  forward recursion explicit.
+* `prefix_iff` identifies this bound at N = n+1 with full COP validity
+  of P = g [I,−F]ᵀ[I,−F] − [0,I]ᵀ[0,I], where F is the truncated
+  zero-state map from y to Cp − b y. Interpolation uses one φ for the window.
+* `free_plant` proves necessity in (14.1) for every state and free input.
+  `robust_iff` proves equivalence using the stronger storage inequality
+  with external term H w². The reverse implication `sufficient` gives
+  squared gain H/ε by summing along actual trajectories.
+* `one_window_iff` gives a sufficient window length N ≥ 2(2gd+1)L
+  for the particular block above. A certificate at one such length gives
+  a uniform gain, which may exceed g.
+* `Stable` assumes positive d,L satisfying
+  d‖Ap + Bu + r‖² + ‖p‖² + (Cp)² ≤ d‖p‖² + L(u² + ‖r‖²)
+  for arbitrary p,u,r. The theorem `contractive_iff` derives the result
+  from ‖Ap‖² ≤ ρ‖p‖² with ρ < 1 in the chosen inner product.
+
+The storage minimises a quadratic cost over past plant states with a fixed
+endpoint and fixed sample history. Penalising transition and output errors
+allows inconsistent histories, including augmented states unreachable
+from rest. The penalty on transition and output errors increases with
+the sample index. The penalty on y decreases. Shifting the window then
+produces a strict margin. The finite-dimensional minimisation is proved
+by solving the stationarity equations in `eliminate`.
+
+`Example` checks a nonzero plant with transfer function z⁻¹/2 and κ = 1.
+The full COP result leaves open the separate question of restricting
+the certificate to OZF multipliers or replacing COP by PSD plus entrywise
+nonnegativity in this development.
+
+## Schur stability in the original coordinates
+
+[Schur.lean](InputOutput/DiscreteTime/Schur.lean) proves
+`DiscreteIQC.Converse.schur_iff`. For a finite-dimensional real plant,
+`Schur G` implies `Robust G ↔ Feasible G`. Only A enters the Schur test.
+We test the spectrum over ℂ of f ↦ f ∘ A on complex-valued real-linear
+covectors. Its matrix in dual coordinates is the transpose of A.
+This avoids overlooking nonreal eigenvalues of a real matrix.
+
+Gelfand's formula gives a positive integer m with ‖A^m‖ < 1.
+The proof embeds the state into the range of x ↦ (x,Ax,…,A^(m−1)x).
+The squared norm there telescopes under A. The original plant predictions
+are unchanged and the augmented state norm can only increase.
+The quadratic storage pulls back to the original coordinates with
+the same strict margin. The converse implication uses the original
+sufficiency theorem. The single-window bound in the note uses the
+open-loop constants for the embedded plant.
+
+## Direct input–output equivalence
+
+[IOConverse.lean](InputOutput/DiscreteTime/IOConverse.lean) proves
+`DiscreteIQC.IO.physical_iff` for h[0] = 0, h absolutely summable, κ > 0.
+No state-space realisation is required. The scaled plant has impulse response
+κh and the window order is [y/κ, s−y/κ], oldest samples first in each block.
+The theorem derives the causal inverse by forward recursion. It also derives
+the plant gain and Fourier representation from absolute summability.
+The same squared gain works across the whole nonlinearity class.
+The two-page input–output note gives the construction and window bound.
+
+Run `lake env lean -DwarningAsError=true IOAudit.lean` for positive and negative
+tests of the equivalence, in addition to the checks above.

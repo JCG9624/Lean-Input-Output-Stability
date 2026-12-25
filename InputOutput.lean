@@ -9,3 +9,6 @@ public import InputOutput.DiscreteTime.LTI
 public import InputOutput.DiscreteTime.HInfinity
 public import InputOutput.DiscreteTime.COPExample
 public import InputOutput.DiscreteTime.WindowIQC
+public import InputOutput.DiscreteTime.Converse
+public import InputOutput.DiscreteTime.Schur
+public import InputOutput.DiscreteTime.IOConverse

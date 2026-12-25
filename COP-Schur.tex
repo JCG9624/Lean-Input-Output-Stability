@@ -1,0 +1,105 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,top=21mm,bottom=22mm]{geometry}
+\usepackage{amsmath,amssymb,xcolor}
+\definecolor{ink}{HTML}{153D59}
+\definecolor{accent}{HTML}{006862}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\newcommand{\R}{\mathbb R}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\head}[1]{\par\smallskip{\large\sffamily\bfseries\color{ink}#1}\par}
+\newcommand{\tagline}[1]{{\sffamily\small\color{accent}DISCRETE-TIME IQCs\hfill #1}\par\vspace{4pt}{\color{accent}\hrule}\vspace{9pt}}
+\newcommand{\labeltext}[1]{\textbf{\color{accent}#1}}
+\newcommand{\ttl}[1]{{\LARGE\bfseries\color{ink}#1\par}}
+\begin{document}
+\tagline{LECTURE 14 \quad / \quad THEOREM}
+\ttl{A finite-window COP converse for Schur plants}
+For a scalar slope-restricted feedback loop, a uniform energy bound implies the existence of a single finite window, a full-block multiplier and a quadratic storage function. The same certificate works for every admissible nonlinearity and every time horizon.
+
+\head{Feedback model and plant hypothesis}
+Consider a strictly proper real plant with finite-dimensional inner product state space $E$,
+\[
+ p_{t+1}=Ap_t+By_t,\qquad s_t=Cp_t+d_t,\qquad y_t=\varphi(s_t),\qquad p_0=0.
+\]
+The same function $\varphi:\R\to\R$ acts at every sample, with $\varphi(0)=0$ and
+$0\leq(\varphi(a)-\varphi(c))/(a-c)\leq\kappa$ for $a\ne c$, where $0<\kappa<\infty$.
+Set $b=1/\kappa$ and $x_t=s_t-by_t$.
+
+\labeltext{Assume that $A$ is Schur.} Every complex eigenvalue of $A$ has modulus strictly less than one. This allows transient growth in the original norm. Choose $m\geq1$ with $\norm{A^m}<1$ and define
+\begin{equation}
+ Q=\sum_{j=0}^{m-1}(A^j)^*A^j,\qquad
+ \norm p_Q^2=\langle p,Qp\rangle,\qquad Q-A^*QA=I-(A^m)^*A^m\succ0 . \tag{1}
+\end{equation}
+Indeed, Gelfand's formula gives such an $m$. Thus $Q\succeq I$ and $A$ is strictly contractive in the $Q$-norm. The certificate below uses the \emph{original} norm.
+\head{Theorem \enspace\textnormal{The following statements are equivalent.}}
+\labeltext{A. Uniform robust stability.} There is a $g>0$ such that for every admissible $\varphi$, every disturbance $d$ and every integer $T\geq1$,
+\begin{equation}
+ \sum_{t=0}^{T-1}y_t^2\leq g\sum_{t=0}^{T-1}d_t^2. \tag{2}
+\end{equation}
+
+\labeltext{B. Finite-window certificate.} There exist $N\geq1$, a symmetric $P\in\R^{2N\times 2N}$, a nonnegative quadratic form $V$ and $\varepsilon,H>0$ satisfying both tests below.
+
+\textit{Multiplier test.} For $z=(X^\top,Y^\top)^\top$ with $X,Y\in\R^N$, append the anchor $X_N=Y_N=0$ to samples indexed from $0$ to $N-1$. Require
+\[
+ (X_i-X_j)(Y_i-Y_j)\geq0\quad(0\leq i,j\leq N)
+ \quad\Longrightarrow\quad z^\top Pz\geq0 .
+\]
+Equivalently, for each common ordering of the anchored samples, the matrix representing this quadratic form in the two vectors of successive gaps is copositive.
+
+\textit{Plant test.} Let $\xi=(p,\bar x,\bar y)$ contain the state and $N-1$ past pairs, oldest first. Append $Cp-bu+w$ to $\bar x$ and $u$ to $\bar y$ to form $X,Y$. Obtain $\xi^+$ by updating $p$ to $Ap+Bu$ and dropping the oldest pair. For \emph{every} $\xi$ and free $u,w\in\R$, require
+\begin{equation}
+ V(\xi^+)-V(\xi)+z^\top Pz
+ \leq H w^2-\varepsilon\bigl(\norm p^2+\norm{\bar x}^2+\norm{\bar y}^2+u^2\bigr). \tag{3}
+\end{equation}
+Setting $w=0$ gives the strict free-plant inequality (14.1) of Lecture 14. The equivalence proved here uses (3), including the disturbance term. Necessity of (14.1) follows immediately.
+\newpage
+
+\tagline{LECTURE 14 \quad / \quad PROOF}
+\ttl{How the certificate is constructed}
+\head{1 \quad From a finite prefix to a full block}
+Let $F_N$ map $Y$ to the first $N$ samples of $Cp_t-bY_t$ from rest, with $p_{t+1}=Ap_t+BY_t$. Thus $F_N$ is lower triangular. Define
+\begin{equation}
+ D_N=[\,I\;\;{-F_N}\,],\qquad J_N=[\,0\;\;I\,],\qquad
+ P_N(g)=gD_N^\top D_N-J_N^\top J_N . \tag{4}
+\end{equation}
+Then $z^\top P_N(g)z=g\norm{X-F_NY}^2-\norm Y^2$. Every trajectory satisfies the multiplier test's ordering inequalities. Conversely, for any ordered pair of vectors in that test, put $S=X+bY$. Every difference satisfies
+$\Delta S\,\Delta Y\geq b(\Delta Y)^2$.
+Hence equal $S$ values give equal $Y$ values, and all secant slopes lie in $[0,\kappa]$. Including the anchor, one admissible function interpolates the entire window. Taking $d=X-F_NY$ reproduces it from rest. Thus (2) at $T=N$ is exactly the multiplier test for (4).
+
+\head{2 \quad From a window to storage on every augmented state}
+In the norm from (1), some $\delta,L>0$ satisfy, for all $p,r\in E$ and $u\in\R$,
+\[
+ \delta\norm{Ap+Bu+r}_Q^2+\norm p_Q^2+(Cp)^2
+ \leq\delta\norm p_Q^2+L(u^2+\norm r_Q^2).
+\]
+These constants follow from strict contraction and Young's inequality. Fix $n=N-1$, $\alpha=2g\delta+1$ and $R=\alpha L+g(2L+2)+1$. Choose
+\[
+ \boxed{\quad N\geq 2\alpha L .\quad}
+\]
+Given $\xi=(p,\bar x,\bar y)$, consider candidate past states $q_0,\ldots,q_n$ with $q_n=p$. Measure their inconsistency with the stored pairs by
+\[
+ e_i=\norm{q_{i+1}-Aq_i-B\bar y_i}_Q^2+
+       (\bar x_i-Cq_i+b\bar y_i)^2,\qquad 0\leq i<n .
+\]
+Define the storage by minimising over the unknown past states,
+\begin{equation}
+ V(\xi)=\min_{q_0,\ldots,q_{n-1}}\left\{
+ \alpha\delta\norm{q_0}_Q^2+
+ R\sum_{i=0}^{n-1}(i+1)e_i+
+ \tfrac12\sum_{i=0}^{n-1}(n-i)\bar y_i^2\right\}. \tag{5}
+\end{equation}
+The cost is quadratic and nonnegative. At $\xi=0$, zero cost forces $q_0=0$ and every transition error to vanish, hence every $q_i=0$. The cost is therefore positive definite in the variables eliminated. Solving the linear stationarity equations gives a quadratic minimum even for histories unreachable from rest.
+
+Shift a minimising history and append $Ap+Bu$. The new error is $w^2$. Using the plant estimate and the window bound, the change in cost plus $z^\top P_N(g)z$ is at most
+\[
+ (Rn+2g+\alpha L)w^2-
+ \left(\norm{q_0}_Q^2+\sum_{i=0}^{n-1}e_i+
+ \tfrac12(\norm{\bar y}^2+u^2)\right).
+\]
+Summing the plant estimate shows that the bracket dominates a positive multiple of $\norm p_Q^2+\norm{\bar x}^2+\norm{\bar y}^2+u^2$. Minimise at the next state and use $Q\succeq I$ to obtain (3).
+
+\head{3 \quad Closing the loop}
+Along actual trajectories, take $u=y_t$, $w=d_t$ and zero initial history. The multiplier term is nonnegative. Summing (3) gives (2) with squared gain $H/\varepsilon$, which may exceed $g$. Thus a single window satisfying the length bound and the multiplier test for (4) suffices.
+
+\small\labeltext{Lean formalisation.} \texttt{Converse.schur\_iff} uses the complex spectrum of $f\mapsto f\circ A$ on complex-valued real-linear covectors (matrix $A^\top$). The map $p\mapsto(p,Ap,\ldots,A^{m-1}p)$ realises the $Q$-norm. The proof pulls the storage back along this map.
+\end{document}
