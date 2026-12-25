@@ -1,0 +1,5 @@
+'Audit.positive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Audit.unstable' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Audit.wp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Audit.components' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Audit.nonzero' depends on axioms: [propext, Classical.choice, Quot.sound]
