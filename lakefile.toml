@@ -1,6 +1,6 @@
 name = "InputOutput"
 version = "0.1.0"
-defaultTargets = ["InputOutput"]
+defaultTargets = ["InputOutput", "StabilityProofs"]
 
 [[require]]
 name = "mathlib"
@@ -9,3 +9,6 @@ rev = "v4.36.0"
 
 [[lean_lib]]
 name = "InputOutput"
+
+[[lean_lib]]
+name = "StabilityProofs"
