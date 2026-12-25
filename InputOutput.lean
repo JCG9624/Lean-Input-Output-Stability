@@ -6,3 +6,4 @@ public import InputOutput.DiscreteTime.Frequency
 public import InputOutput.DiscreteTime.Delay
 public import InputOutput.DiscreteTime.FIR
 public import InputOutput.DiscreteTime.LTI
+public import InputOutput.DiscreteTime.HInfinity

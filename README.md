@@ -177,8 +177,7 @@ outputs converge in $\ell_2$. The DTFT is an isometry, so both spectra
 converge in $L^2$. A common subsequence converges almost everywhere,
 where the finite-dimensional matrix action is continuous. This proves
 **lti_represents** without an absolute summability assumption. The
-argument uses representatives of the columns up to null sets. It does
-not establish a separate $H^\infty$ norm identity.
+argument uses representatives of the columns up to null sets.
 
 **convolution_iqc** starts with real matrix coefficients satisfying
 $\sum_{k=0}^\infty\|A_k\|_{2\to2}<\infty$. The gain bound follows by
@@ -192,3 +191,51 @@ with the impulse construction. Both IQC theorems retain the same
 multiplier, uncertainty, scaled soft IQC, uniform strict FDI and
 well-posedness requirements as **classical_iqc**. The uncertainty
 may be nonlinear and time varying.
+
+## Sharp induced gain and the boundary $H^\infty$ norm
+
+[HInfinity.lean](InputOutput/DiscreteTime/HInfinity.lean) proves that a
+finite-gain real LTI plant on one-sided sequences satisfies
+
+$$\|G\|_{\ell_2\to\ell_2}
+=\operatorname*{ess\,sup}_{\omega}\|H(\omega)\|_{2\to2}.$$
+
+Here $H$ is any complex matrix response representing $G$ under the DTFT.
+The pointwise norm is the Euclidean operator norm (largest singular value).
+The essential supremum uses normalised Haar measure on the circle. The
+result concerns boundary values, without assuming absolute summability
+or requiring an analytic extension in the formal statement.
+
+For each $\gamma\ge0$, **gainSq_iff_hInfNorm_le** gives the equivalent test
+
+$$\bigl(\forall x,N,\ \|P_NGx\|_2^2\le\gamma^2\|P_Nx\|_2^2\bigr)
+\quad\Longleftrightarrow\quad \|H\|_\infty\le\gamma.$$
+
+The parameter in **GainSq** is squared. The original finite gain witness
+can be conservative. **onEnergy** is the restriction to $\ell_2$ and
+its operator norm gives the optimal gain.
+
+### Why real inputs suffice
+
+Fix a complex direction $z=u+jv$ and a frequency $\omega$. Drive two
+copies of the plant with the real and imaginary parts of $e^{jn\omega}z$.
+Only the first $N$ samples enter a horizon-$N$ estimate. The two input
+energies add to $N\|z\|^2$. Linearity and delay commutation give the
+demodulated output at sample $n$ as the partial Fourier sum $S_n(\omega)z$
+of the impulse response. Consequently,
+
+$$\left\|\frac{1}{N}\sum_{n=0}^{N-1}S_n(\omega)z\right\|^2
+\le\frac{1}{N}\sum_{n=0}^{N-1}\|S_n(\omega)z\|^2
+\le\|G\|^2\|z\|^2,\qquad N>0.$$
+
+The first inequality is Cauchy–Schwarz. The partial sums converge in
+$L^2$, hence their Cesàro means also converge in $L^2$. A subsequence
+converges almost everywhere. Taking a countable dense set of directions
+and using continuity gives **response_bound** on a common full-measure
+set. Parseval gives the reverse inequality. **represents_unique** shows
+that changing the representing response only changes a null set.
+
+Use **lti_hInfNorm** for the canonical impulse response, **hInfNorm_eq**
+for any verified representation, or **convolution_hInfNorm** for the
+absolutely summable series. Check.lean tests the unit delay and a
+two-output, three-input convolution.

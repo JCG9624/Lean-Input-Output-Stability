@@ -82,3 +82,32 @@ example (A : ℕ → Coeff 2 3) (ha : Summable (fun n => ‖realTap (A n)‖))
     HasSum (fun n : ℕ => Complex.exp (-Complex.I * (ω : ℂ) * n) • complexTap (A n) z)
       (seriesResponse A (ω : Ω) z) := by
   simpa only [phase_pow] using seriesResponse_hasSum A ha (ω : Ω) z
+
+#print axioms response_bound
+#print axioms represents_unique
+#print axioms norm_le_of_response_bound
+#print axioms gain_iff_response_bound
+#print axioms hInfNorm_eq
+#print axioms lti_hInfNorm
+#print axioms convolution_hInfNorm
+#print axioms gainSq_iff_hInfNorm_le
+
+-- A frequency response supplied independently of the impulse construction.
+example : hInfNorm (delayResponse (CVec 2)) = 1 := by
+  have ti : TimeInvariant (delay (RVec 2)) := fun _ => rfl
+  rw [hInfNorm_eq (delay_gain (RVec 2)) ti (delay_represents (embed 2))]
+  apply le_antisymm
+  · apply ContinuousLinearMap.opNorm_le_bound _ zero_le_one
+    intro w
+    rw [one_mul]
+    exact (delay_norm w).le
+  · let w := impulse 0 (unitVec (0 : Fin 2))
+    have hw : ‖w‖ = 1 := by simp [w,impulse,unitVec,lp.norm_single]
+    have h := (onEnergy (delay_gain (RVec 2))).le_opNorm w
+    change ‖(delay_gain (RVec 2)).restrict₂ w‖ ≤ _ at h
+    rwa [delay_norm,hw,mul_one] at h
+
+example (A : ℕ → Coeff 2 3) (ha : Summable (fun n => ‖realTap (A n)‖))
+    {γ : ℝ} (hγ : 0 ≤ γ) :
+    GainSq (convolution A) (γ^2) ↔ hInfNorm (seriesResponse A) ≤ γ :=
+  gainSq_iff_hInfNorm_le _ (convolution_ti A) (convolution_represents A ha) hγ
