@@ -1,0 +1,107 @@
+structure DiscreteIQC.IO.Recovery.Dual (h : Sig) (N : ℕ) : Type
+number of parameters: 2
+fields:
+  DiscreteIQC.IO.Recovery.Dual.atoms : ℕ
+  DiscreteIQC.IO.Recovery.Dual.y : Fin self.atoms → DiscreteIQC.OZF.Vec N
+  DiscreteIQC.IO.Recovery.Dual.x : Fin self.atoms → DiscreteIQC.OZF.Vec N
+  DiscreteIQC.IO.Recovery.Dual.graph : ∀ (j : Fin self.atoms), DiscreteIQC.OZF.K (self.y j) (self.x j)
+  DiscreteIQC.IO.Recovery.Dual.bands : ℕ
+  DiscreteIQC.IO.Recovery.Dual.freq : Fin self.bands → DiscreteIQC.Ω
+  DiscreteIQC.IO.Recovery.Dual.weight : Fin self.bands → ℝ
+  DiscreteIQC.IO.Recovery.Dual.pos : ∀ (j : Fin self.bands), 0 ≤ self.weight j
+  DiscreteIQC.IO.Recovery.Dual.prob : ∑ j, self.weight j = 1
+  DiscreteIQC.IO.Recovery.Dual.moment : ∀ (M : DiscreteIQC.OZF.Block N),
+      ∑ j, DiscreteIQC.OZF.full M (self.y j) (self.x j) =
+        ∑ k,
+          self.weight k *
+            DiscreteIQC.OZF.density M
+              (DiscreteIQC.OZF.freqWindow (DiscreteIQC.IO.delays N) (self.freq k) ((DiscreteIQC.IO.H h (self.freq k)) 1)
+                1)
+constructor:
+  DiscreteIQC.IO.Recovery.Dual.mk {h : Sig} {N : ℕ} (atoms : ℕ) (y x : Fin atoms → DiscreteIQC.OZF.Vec N)
+    (graph : ∀ (j : Fin atoms), DiscreteIQC.OZF.K (y j) (x j)) (bands : ℕ) (freq : Fin bands → DiscreteIQC.Ω)
+    (weight : Fin bands → ℝ) (pos : ∀ (j : Fin bands), 0 ≤ weight j) (prob : ∑ j, weight j = 1)
+    (moment :
+      ∀ (M : DiscreteIQC.OZF.Block N),
+        ∑ j, DiscreteIQC.OZF.full M (y j) (x j) =
+          ∑ k,
+            weight k *
+              DiscreteIQC.OZF.density M
+                (DiscreteIQC.OZF.freqWindow (DiscreteIQC.IO.delays N) (freq k) ((DiscreteIQC.IO.H h (freq k)) 1) 1)) :
+    Dual h N
+def DiscreteIQC.IO.Recovery.UnboundedDual : Sig → Prop :=
+fun h => ∀ (m : ℕ), ∃ N ≥ m, Nonempty (Dual h N)
+DiscreteIQC.IO.Recovery.recover {h : Sig} {κ : ℝ} (hk : 0 < κ) (h0 : h 0 = 0) (hh : Summable fun i => ‖h i‖)
+  (hd : UnboundedDual (κ • h)) :
+  ∃ φ d,
+    φ 0 = 0 ∧
+      Continuous φ ∧
+        (∀ (t : ℝ), |φ t| ≤ κ) ∧
+          (∀ (a b : ℝ), a ≤ b → 0 ≤ φ b - φ a ∧ φ b - φ a ≤ κ * (b - a)) ∧
+            DiscreteIQC.FiniteEnergy (DiscreteIQC.energy ℝ) d ∧
+              ¬DiscreteIQC.FiniteEnergy (DiscreteIQC.energy ℝ) (φ ∘ DiscreteIQC.IO.solve h φ 1 d) ∧
+                Filter.Tendsto (φ ∘ DiscreteIQC.IO.solve h φ 1 d) Filter.atTop (nhds 0)
+'DiscreteIQC.IO.Recovery.extract' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DiscreteIQC.IO.Recovery.grow' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DiscreteIQC.IO.Recovery.chain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DiscreteIQC.IO.Recovery.interpolate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DiscreteIQC.IO.Recovery.recover' depends on axioms: [propext, Classical.choice, Quot.sound]
+structure DiscreteIQC.IO.Recovery.CPDual (h : Sig) (N : ℕ) : Type
+number of parameters: 2
+fields:
+  DiscreteIQC.IO.Recovery.CPDual.atoms : ℕ
+  DiscreteIQC.IO.Recovery.CPDual.perm : Fin self.atoms → DiscreteIQC.OZF.Order N
+  DiscreteIQC.IO.Recovery.CPDual.u : Fin self.atoms → DiscreteIQC.OZF.Idx N → ℝ
+  DiscreteIQC.IO.Recovery.CPDual.nonneg : ∀ (j : Fin self.atoms), 0 ≤ self.u j
+  DiscreteIQC.IO.Recovery.CPDual.bands : ℕ
+  DiscreteIQC.IO.Recovery.CPDual.freq : Fin self.bands → DiscreteIQC.Ω
+  DiscreteIQC.IO.Recovery.CPDual.weight : Fin self.bands → ℝ
+  DiscreteIQC.IO.Recovery.CPDual.pos : ∀ (j : Fin self.bands), 0 ≤ self.weight j
+  DiscreteIQC.IO.Recovery.CPDual.prob : ∑ j, self.weight j = 1
+  DiscreteIQC.IO.Recovery.CPDual.moment : ∀ (M : DiscreteIQC.OZF.Block N),
+      ∑ j,
+          DiscreteIQC.OZF.quad
+            (Matrix.transpose (DiscreteIQC.OZF.transfer (self.perm j)) * M * DiscreteIQC.OZF.transfer (self.perm j))
+            (self.u j) =
+        ∑ k,
+          self.weight k *
+            DiscreteIQC.OZF.density M
+              (DiscreteIQC.OZF.freqWindow (DiscreteIQC.IO.delays N) (self.freq k) ((DiscreteIQC.IO.H h (self.freq k)) 1)
+                1)
+constructor:
+  DiscreteIQC.IO.Recovery.CPDual.mk {h : Sig} {N : ℕ} (atoms : ℕ) (perm : Fin atoms → DiscreteIQC.OZF.Order N)
+    (u : Fin atoms → DiscreteIQC.OZF.Idx N → ℝ) (nonneg : ∀ (j : Fin atoms), 0 ≤ u j) (bands : ℕ)
+    (freq : Fin bands → DiscreteIQC.Ω) (weight : Fin bands → ℝ) (pos : ∀ (j : Fin bands), 0 ≤ weight j)
+    (prob : ∑ j, weight j = 1)
+    (moment :
+      ∀ (M : DiscreteIQC.OZF.Block N),
+        ∑ j,
+            DiscreteIQC.OZF.quad
+              (Matrix.transpose (DiscreteIQC.OZF.transfer (perm j)) * M * DiscreteIQC.OZF.transfer (perm j)) (u j) =
+          ∑ k,
+            weight k *
+              DiscreteIQC.OZF.density M
+                (DiscreteIQC.OZF.freqWindow (DiscreteIQC.IO.delays N) (freq k) ((DiscreteIQC.IO.H h (freq k)) 1) 1)) :
+    CPDual h N
+DiscreteIQC.IO.Recovery.recoverCP {h : Sig} {κ : ℝ} (hk : 0 < κ) (h0 : h 0 = 0) (hh : Summable fun i => ‖h i‖)
+  (hd : ∀ (m : ℕ), ∃ N ≥ m, Nonempty (CPDual (κ • h) N)) :
+  ∃ φ d,
+    φ 0 = 0 ∧
+      Continuous φ ∧
+        (∀ (t : ℝ), |φ t| ≤ κ) ∧
+          (∀ (a b : ℝ), a ≤ b → 0 ≤ φ b - φ a ∧ φ b - φ a ≤ κ * (b - a)) ∧
+            DiscreteIQC.FiniteEnergy (DiscreteIQC.energy ℝ) d ∧
+              ¬DiscreteIQC.FiniteEnergy (DiscreteIQC.energy ℝ) (φ ∘ DiscreteIQC.IO.solve h φ 1 d) ∧
+                Filter.Tendsto (φ ∘ DiscreteIQC.IO.solve h φ 1 d) Filter.atTop (nhds 0)
+'DiscreteIQC.IO.Recovery.dual_iff_cp' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DiscreteIQC.IO.Recovery.recoverCP' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DiscreteIQC.IO.Recovery.delayCP' depends on axioms: [propext, Classical.choice, Quot.sound]
+recoverCP one_pos (Eq.refl (unitDelay 0)) delaySummable
+  delayCP : ∃ φ d,
+  φ 0 = 0 ∧
+    Continuous φ ∧
+      (∀ (t : ℝ), |φ t| ≤ 1) ∧
+        (∀ (a b : ℝ), a ≤ b → 0 ≤ φ b - φ a ∧ φ b - φ a ≤ 1 * (b - a)) ∧
+          DiscreteIQC.FiniteEnergy (DiscreteIQC.energy ℝ) d ∧
+            ¬DiscreteIQC.FiniteEnergy (DiscreteIQC.energy ℝ) (φ ∘ DiscreteIQC.IO.solve unitDelay φ 1 d) ∧
+              Filter.Tendsto (φ ∘ DiscreteIQC.IO.solve unitDelay φ 1 d) Filter.atTop (nhds 0)

@@ -1,0 +1,41 @@
+def DiscreteIQC.IO.Recovery.WindowTest : Sig → ℕ → Prop :=
+fun h N =>
+  ∃ M,
+    Matrix.transpose M = M ∧
+      DiscreteIQC.OZF.Certificate M ∧ ∃ ε, 0 < ε ∧ ∀ (ω : DiscreteIQC.Ω), DiscreteIQC.OZF.density M (wave h N ω) ≤ -ε
+def DiscreteIQC.IO.Recovery.Witness : Sig → ℝ → Prop :=
+fun h κ =>
+  ∃ φ d,
+    φ 0 = 0 ∧
+      Continuous φ ∧
+        (∀ (t : ℝ), |φ t| ≤ κ) ∧
+          (∀ (a b : ℝ), a ≤ b → 0 ≤ φ b - φ a ∧ φ b - φ a ≤ κ * (b - a)) ∧
+            DiscreteIQC.FiniteEnergy (DiscreteIQC.energy ℝ) d ∧
+              ¬DiscreteIQC.FiniteEnergy (DiscreteIQC.energy ℝ) (φ ∘ DiscreteIQC.IO.solve h φ 1 d) ∧
+                Filter.Tendsto (φ ∘ DiscreteIQC.IO.solve h φ 1 d) Filter.atTop (nhds 0)
+DiscreteIQC.IO.Recovery.window_iff {N : ℕ} {h : Sig} (hh : Summable fun i => ‖h i‖) :
+  ¬WindowTest h N ↔ Nonempty (CPDual h N)
+DiscreteIQC.IO.Recovery.equivalence {h : Sig} {κ : ℝ} (hk : 0 < κ) (h0 : h 0 = 0) (hh : Summable fun i => ‖h i‖) :
+  (¬DiscreteIQC.IO.Test (κ • h) ↔ ArbitrarilyLarge (κ • h)) ∧
+    (ArbitrarilyLarge (κ • h) ↔ Witness h κ) ∧
+      (Witness h κ ↔ ¬DiscreteIQC.IO.Physical h κ) ∧
+        (¬DiscreteIQC.IO.Physical h κ ↔ ¬DiscreteIQC.IO.Test (κ • h)) ∧
+          (¬DiscreteIQC.IO.Test (κ • h) ↔ ∀ (n : ℕ), 0 < n → Nonempty (CPDual (κ • h) n))
+'DiscreteIQC.IO.Recovery.compact_hull' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DiscreteIQC.IO.Recovery.of_zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DiscreteIQC.IO.Recovery.separate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DiscreteIQC.IO.Recovery.window_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DiscreteIQC.IO.Recovery.WindowTest.test' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DiscreteIQC.IO.Recovery.Witness.no_gain' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DiscreteIQC.IO.Recovery.equivalence' depends on axioms: [propext, Classical.choice, Quot.sound]
+DiscreteIQC.IO.Recovery.witness_iff {h : Sig} {κ : ℝ} (hk : 0 < κ) (h0 : h 0 = 0) (hh : Summable fun i => ‖h i‖) :
+  Witness h κ ↔
+    ∃ φ d,
+      φ 0 = 0 ∧
+        (∀ (a b : ℝ), a ≤ b → 0 ≤ φ b - φ a ∧ φ b - φ a ≤ κ * (b - a)) ∧
+          DiscreteIQC.FiniteEnergy (DiscreteIQC.energy ℝ) d ∧
+            ¬DiscreteIQC.FiniteEnergy (DiscreteIQC.energy ℝ) (φ ∘ DiscreteIQC.IO.solve h φ 1 d)
+DiscreteIQC.IO.Recovery.periodic_iff {h : Sig} {κ : ℝ} (hk : 0 < κ) (h0 : h 0 = 0) (hh : Summable fun i => ‖h i‖) :
+  Witness h κ ↔ DiscreteIQC.IO.Periodic.Approx (κ • h) ⋯
+'DiscreteIQC.IO.Recovery.witness_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'DiscreteIQC.IO.Recovery.periodic_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
