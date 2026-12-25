@@ -4,6 +4,31 @@ Lean 4.36.0 and Mathlib v4.36.0. The [quadratic separator](InputOutput/DiscreteT
 and continuation argument prove finite gain of the reduced feedback inverse.
 The [feedback theorem](InputOutput/DiscreteTime/Feedback.lean) extends this to both disturbances. The [frequency-domain theorem](InputOutput/DiscreteTime/Frequency.md) derives the time-domain form using Parseval.
 
+## Research reports and periodic duality
+
+| Document | PDF | LaTeX | Verification |
+| --- | --- | --- | --- |
+| Technical report on the COP converse and its relation to previous work | [Report](COP-Technical-Report.pdf) | [Source](COP-Technical-Report.tex) | [Reproduction guide](reproduction/README.txt) |
+| COP duality and the minimum window length for Kharitenko’s Example 2 at slope 2 | [Note](COP-Duality.pdf) | [Source](COP-Duality.tex) | [Three-sample obstruction](reproduction/verify_three.py) and [four-sample certificate](reproduction/verify_four.py) |
+| Periodic duality, finite-period tests and worst-case gain | [Note](Periodic-Duality.pdf) | [Source](Periodic-Duality.tex) | [Lean proof](InputOutput/DiscreteTime/Periodic.lean) and [axiom audit](PeriodicAudit.lean) |
+
+For a strictly proper real scalar plant with an absolutely summable impulse response,
+`physical_duality` characterises the absence of a common finite gain by approximate
+periodic orbits at every sufficiently large period. The theorem allows a different
+admissible nonlinearity at each period. The theorem `single_period_iff` gives a
+stability test at one period when the minimum residual clears an explicit tail bound.
+
+The periodic note distinguishes the Lean proofs from the paper proof of the
+quantitative gain estimate. The finite-window duality argument and numerical
+examples are documented separately from the formalisation. To reproduce the
+exact arithmetic checks, run both Python scripts from the repository root.
+They need only the Python 3 standard library.
+
+```sh
+python3 reproduction/verify_three.py
+python3 reproduction/verify_four.py
+```
+
 ## Finite-window copositive converse
 
 Start with the [input–output theorem](COP-Input-Output.pdf) and its
@@ -32,6 +57,7 @@ lake env lean -DwarningAsError=true Check.lean
 lake env lean -DwarningAsError=true IQCAudit.lean
 lake env lean -DwarningAsError=true OZFAudit.lean
 lake env lean -DwarningAsError=true IOAudit.lean
+lake env lean -DwarningAsError=true PeriodicAudit.lean
 ```
 
 Check.lean tests the library and prints axiom dependencies. IQCAudit.lean checks a stable loop and a well-posed unstable loop, both with a unit delay.

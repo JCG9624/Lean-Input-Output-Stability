@@ -1,0 +1,414 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,top=24mm,bottom=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs,array,xcolor,fancyhdr}
+\definecolor{navy}{HTML}{15334B}
+\definecolor{teal}{HTML}{006D68}
+\definecolor{ice}{HTML}{EBF5F4}
+\definecolor{muted}{HTML}{455E70}
+\usepackage[colorlinks=true,urlcolor=teal,linkcolor=teal,pdftitle={A finite-window converse for discrete-time absolute stability}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{muted}DISCRETE-TIME ABSOLUTE STABILITY}
+\fancyhead[R]{\small\sffamily\color{teal}TECHNICAL REPORT\quad / \quad LEAN 4}
+\fancyfoot[L]{\small\sffamily\color{muted}Input--output stability \enspace / \enspace Revision \texttt{ef842e4}}
+\fancyfoot[R]{\small\sffamily\color{teal}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{7pt}\setlength{\belowdisplayskip}{7pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.22}
+\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\col}{\operatorname{col}}
+\newcommand{\COP}{\operatorname{COP}}
+\newcommand{\hd}[1]{\par\smallskip{\large\bfseries\color{navy}#1\par}\nobreak}
+\newcommand{\pagehead}[2]{\newpage{\small\sffamily\bfseries\color{teal}#1\par}\vspace{2pt}{\LARGE\bfseries\color{navy}#2\par}\vspace{2pt}}
+\newcommand{\panel}[1]{\par\smallskip\noindent\begingroup\setlength{\fboxsep}{10pt}\colorbox{ice}{\parbox{\dimexpr\linewidth-20pt\relax}{#1}}\endgroup\par\smallskip}
+\newcommand{\key}[1]{{\sffamily\bfseries\color{teal}#1}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\rev}{ef842e458c443c9e7630bfa616b9499dce2ac620}
+\newcommand{\repo}{https://github.com/JCG9624/Lean-Input-Output-Stability}
+\newcommand{\src}[2]{\href{\repo/blob/\rev/InputOutput/DiscreteTime/#1.lean}{\code{#2}}}
+\newcommand{\refn}[1]{\hyperlink{r#1}{[#1]}}
+\newcommand{\bib}[2]{\par\noindent\hangindent=2.2em\hypertarget{r#1}{}\makebox[2.2em][l]{\key{[#1]}}#2\par}
+\begin{document}
+{\sffamily\color{teal}\bfseries RESEARCH SUMMARY \hfill 25 DECEMBER 2026\par}
+\vspace{7pt}
+{\fontsize{24}{28}\selectfont\bfseries\color{navy}A finite-window converse for\\discrete-time absolute stability\par}
+{\large\color{muted}Full copositive multipliers, frequency separation and quadratic storage\par}
+\vspace{8pt}
+
+\panel{\key{Principal result.} For a strictly proper real scalar convolution with absolutely summable impulse response, uniform finite-energy stability over all origin-preserving scalar nonlinearities with slopes in $[0,\kappa]$ is equivalent to the existence of a finite-window full copositive certificate with a strict frequency-domain inequality. The window length is free.}
+
+\hd{What the proof adds}
+A stable loop supplies a gain bound for every finite prefix. The proof converts each such bound into a quadratic form on one window. The form is valid for every admissible nonlinearity because every consistently ordered window can be interpolated by a single scalar function. The remaining question is whether that form separates the plant at \emph{all} frequencies.
+
+The decisive calculation expresses the plant quadratic form as the sum of a negative term proportional to the window length and a boundary error. Absolute summability makes the average boundary error tend to zero uniformly in frequency. A sufficiently long window therefore supplies the required strict inequality.
+
+\hd{How this relates to earlier work}
+Classical IQC theory supplies a sufficient stability test \refn{1}. The O'Shea--Zames--Falb (OZF) literature develops a structured multiplier class and searches within it \refn{2}--\refn{6}. Kharitenko's 2026 preprint \refn{8} describes a larger cone and reports a scalar example beyond OZF. The Lean development establishes a converse for this larger cone under the assumptions above. Pages 9--10 independently certify the plant in \refn{8} at $\kappa=2$ and show why the general construction needs a longer window than a freely chosen full block.
+
+\hd{How to read the report}
+\begin{tabular}{@{}p{25mm}p{128mm}@{}}
+\toprule
+\key{Pages} & \key{Question}\\\midrule
+2--5 & What is the precise input--output theorem, and why do both implications hold?\\
+6 & What changes for a finite-dimensional Schur realisation?\\
+7--8 & Which earlier results overlap, and where do their quantifiers differ?\\
+9--10 & Why does a four-sample full block work for Kharitenko's plant when OZF fails?\\
+11--12 & What did Lean check, and which sources support the comparison?\\\bottomrule
+\end{tabular}
+
+\vfill
+{\small\color{muted}Based on the public \href{\repo/tree/\rev}{Lean-Input-Output-Stability repository}, commit \href{\repo/commit/\rev}{\code{ef842e4}}. The report distinguishes machine-checked results, explanatory derivations and published claims. It makes no priority claim.}
+
+\pagehead{01 \quad / \quad STATEMENT}{The input--output equivalence}
+Consider the positive-feedback loop from rest
+\begin{equation}
+ s_t=(G_1y)_t+d_t,\qquad y_t=\varphi(s_t),\qquad
+ (G_1 y)_t=\sum_{k=0}^t h_k y_{t-k} . \tag{1}
+\end{equation}
+All samples are real and scalar, $t\geq0$, and $h_0=0$, $\sum_{k\geq0}|h_k|<\infty$. Fix $\kappa>0$. The same function $\varphi:\R\to\R$ acts at every time, with $\varphi(0)=0$ and
+\[
+ 0\leq\frac{\varphi(r)-\varphi(q)}{r-q}\leq\kappa\qquad(r\ne q).
+\]
+Strict properness permits forward recursion for arbitrary input sequences. No restriction on the dimension of a realisation enters (1). In particular, the assumptions cover strictly proper stable rational plants with real coefficients.
+
+\hd{Theorem 1 \enspace\textnormal{(direct input--output converse)}}
+\key{A.} There is one $\gamma>0$ such that, for every admissible $\varphi$, every disturbance $d$ and every positive integer $T$,
+\begin{equation}
+ \norm{y}_T^2\leq\gamma^2\norm{d}_T^2,\qquad
+ \norm{u}_T^2:=\sum_{t=0}^{T-1}|u_t|^2 . \tag{2}
+\end{equation}
+\key{B.} There exist an integer $N\geq1$, a real symmetric $P\in\R^{2N\times2N}$ and $\varepsilon>0$ satisfying the following two conditions. Use the normalisation
+\[
+ w=y/\kappa,\quad x=s-w,\quad G=\kappa G_1,\quad a_k=\kappa h_k,\quad
+ H(\omega)=\sum_{k\geq0}a_k e^{-\mathrm{i} k\omega}.
+\]
+\textbf{Nonlinearity.} For arbitrary $W,X\in\R^N$ in chronological order, set $z=\col(W,X)$. Add the anchor $W_N=X_N=0$ for comparisons only. Require
+\begin{equation}
+ (W_i-W_j)(X_i-X_j)\geq0\quad(0\leq i,j\leq N)
+ \quad\Longrightarrow\quad z^\top Pz\geq0 . \tag{3}
+\end{equation}
+\textbf{Plant.} Define $v_N=(e^{-\mathrm{i}(N-1)\omega},\ldots,e^{-\mathrm{i}\omega},1)^\top$. Require
+\begin{equation}
+ Z_N^*PZ_N\leq-\varepsilon,\qquad
+ Z_N=\begin{bmatrix} v_N \\ (H-1)v_N \end{bmatrix}
+ \quad\text{for almost every }\omega\in(-\pi,\pi]. \tag{4}
+\end{equation}
+
+\panel{\key{A and B are equivalent.} The same $P$ works for the entire class. Necessity constructs a certificate satisfying (4) everywhere. The reverse implication gives a common finite gain and need not recover the original $\gamma$.}
+
+{\small\src{IOConverse}{DiscreteIQC.IO.physical_iff} uses a squared gain and quantifies over finite input vectors $s$. For each vector the disturbance is $s-G_1\varphi(s)$. Conversely strict properness uniquely determines this vector from the disturbance. The Lean frequency test includes every complex amplitude $b$, with right side $-\varepsilon|b|^2$ by homogeneity.}
+
+\pagehead{02 \quad / \quad FINITE DATA}{From a graph to a copositive test}
+\hd{Why the anchor matters}
+Let $\psi=\varphi/\kappa$. Both $\psi$ and $I-\psi$ are nondecreasing. Thus $W_i=\psi(S_i)$ and $X_i=S_i-W_i$ have the same weak ordering, including the origin. The anchor encodes the condition $\psi(0)=0$. Pairwise comparisons among observed samples alone would lose it.
+
+Conversely, assume the inequalities in (3) and set $S=W+X$. For each difference,
+\[
+ \Delta S\,\Delta W=(\Delta W)^2+\Delta X\,\Delta W\geq(\Delta W)^2.
+\]
+Equal inputs have equal outputs, and all nontrivial secants have slopes in $[0,1]$. The global extension used in Lean is
+\[
+ \psi(r)=\max_{0\leq i\leq N}\min\{W_i,r-X_i\}.
+\]
+Each ramp is nondecreasing and $1$-Lipschitz, as is their maximum. At $r=S_j$ the $j$th term equals $W_j$. For any other term, either $W_i\leq W_j$ or $X_i\geq X_j$, so its value is at most $W_j$. This proves interpolation by a \emph{single} function.
+
+\hd{Signed samples and nonnegative gaps}
+Sort the $N+1$ labels by $S$, using a permutation $\sigma$. Both components are then nondecreasing. The adjacent differences $u,v\in\R_+^N$ of $W,X$ determine the two original vectors. Cumulative summation followed by subtraction of the value at the anchor and restoration of time order defines a linear map $L_\sigma$. Thus
+\[
+ z=K_\sigma\col(u,v),\qquad K_\sigma=\operatorname{diag}(L_\sigma,L_\sigma).
+\]
+For example, $W=(-2,1)$ and $X=(-1,3)$ have common order (first, origin, second). The gaps are $(2,1)$ and $(1,3)$, and $L_\sigma=\operatorname{diag}(-1,1)$. Negative samples require no sign restriction on the original vectors.
+
+\panel{\key{Exact test.} Define $\COP_m=\{Q=Q^\top:q^\top Qq\geq0\ \forall q\in\R_+^m\}$. Condition (3) holds if and only if $K_\sigma^\top P K_\sigma\in\COP_{2N}$ for every ordering. It is the transformed matrix that is tested for copositivity.}
+
+\hd{The OZF subclass}
+For the cross term $X^\top M W$, validity is equivalent to $M_{ij}\leq0$ for $i\ne j$ and nonnegative row and column sums. The symmetric representation has off-diagonal blocks $M^\top/2,M/2$ and zero diagonal blocks. Full $P$ allows both diagonal blocks to vary. A finite-dimensional strict separation is given on page 8.
+
+{\small\key{Lean}\quad \src{OZF}{OZF.valid_iff_graph}, \src{OZF}{OZF.ozf_iff}, \src{OZF}{OZF.full_iff} and \src{OZF}{OZF.ozf_cop_iff}.}
+
+\pagehead{03 \quad / \quad NECESSITY}{The finite-section boundary identity}
+Let $G_N$ be the lower triangular Toeplitz section with entries $a_{i-j}$ for $i\geq j$ and zero otherwise. Write $g=\gamma^2/\kappa^2$ for a squared gain bound from $d$ to $w$. Define
+\begin{equation}
+ D_N=[\,I-G_N\quad I\,],\qquad J_N=[\,I\quad0\,],\qquad
+ P_N(g)=gD_N^\top D_N-J_N^\top J_N . \tag{5}
+\end{equation}
+For a stack $z=\col(W,X)$ the form is exactly
+\[
+ z^\top P_N(g)z=g\norm{W+X-G_NW}^2-\norm W^2 .
+\]
+The first norm is that of the disturbance reproducing the prefix. Page 3 constructs a nonlinearity for every admissible stack. Conversely, every trajectory gives an admissible stack. Therefore (3) for this specific $P_N(g)$ is equivalent to the gain inequality at horizon $N$ alone. Uniform stability gives this property for every $N$ with the same $g$.
+
+\hd{Why a sufficiently long window separates the plant}
+A sinusoid already in steady state and one started from rest differ near the left boundary. Put $H_j(\omega)=\sum_{k=0}^j a_k e^{-\mathrm{i}k\omega}$. Row $j$ of $G_N v_N$ is exactly $(v_N)_j H_j$. This uses chronological order and the negative DTFT exponent. It follows that
+\[
+ (D_N Z_N)_j=(v_N)_j(H-H_j),\qquad J_N Z_N=v_N .
+\]
+Since each phase has modulus one, we obtain the exact identity
+\begin{equation}
+ \boxed{\displaystyle Z_N^*P_N(g)Z_N
+   =g\sum_{j=0}^{N-1}|H-H_j|^2-N .} \tag{6}
+\end{equation}
+Put $r_j=\sum_{k>j}|a_k|$. The triangle inequality gives $|H-H_j|\leq r_j$ uniformly in frequency. Absolute summability implies $r_j\to0$. Consequently $N^{-1}\sum_{j<N}r_j^2\to0$ by Ces\`aro convergence. For any $N$ with
+\begin{equation}
+  \frac{g}{N}\sum_{j=0}^{N-1}r_j^2\leq\frac12 , \tag{7}
+\end{equation}
+(6) yields (4) with $\varepsilon=N/2$. The proof requires neither exponential decay nor summability of the squared tails. Dividing $P_N$ by $N$ gives a margin of $1/2$.
+
+\panel{\key{Quantifiers.} The construction uses an existing common gain to choose $N$. It supplies no plant-independent upper bound on the window. Failure of the test at one length cannot certify instability.}
+
+{\small\key{Lean}\quad \src{IOConverse}{IO.prefix_iff}, \src{IOConverse}{IO.boundary_identity}, \src{IOConverse}{IO.long_window}, \src{IOConverse}{IO.necessity}.}
+
+\pagehead{04 \quad / \quad SUFFICIENCY}{One gain for the entire nonlinear class}
+\hd{From overlapping windows to an IQC}
+Set $w=\tau\psi(s)$ with $0\leq\tau\leq1$. The scaled function still has slopes in $[0,1]$. At each time stack the last $N$ values of $w$ and $s-w$, filling negative indices with zeros. Each stack satisfies (3), so the sum of its quadratic values over any prefix is nonnegative. On $\ell_2$ the sum converges and defines a bounded quadratic form $\mathcal Q(s,w)$.
+
+For a real block $P$, let $V_N(\omega)$ map $(s,w)$ to $\col(v_N w,v_N(s-w))$ at each frequency. The associated IQC multiplier is
+\[
+ \Pi_N(\omega)=V_N(\omega)^*P V_N(\omega),\qquad
+ V_N(\omega)=\begin{bmatrix}0&v_N\\v_N&-v_N\end{bmatrix}.
+\]
+It is a Hermitian trigonometric polynomial. Parseval with measure $d\omega/(2\pi)$ and (4) yields $\mathcal Q(Gw,w)\leq-\varepsilon\norm w_2^2$. The general IQC library allows essentially bounded, almost everywhere Hermitian and almost everywhere strongly measurable multiplier fields. The finite-window construction is more specific.
+
+\hd{Separation gives a common estimate}
+Write $\mathcal Q(z)=B(z,z)$ using the maximum norm on signal pairs, put $u=Gw$, and choose $b\geq\max(1,\norm{G}_{2\to2})$. Subtract the two quadratic inequalities. If $\norm w_2>\norm{s-u}_2$, then the pair norms are bounded by $(b+1)\norm w_2$ and $b\norm w_2$. Bilinearity gives
+\[
+ \varepsilon\norm w_2^2\leq\mathcal Q(s,w)-\mathcal Q(u,w)
+ \leq(2b+1)\norm B\,\norm w_2\,\norm{s-u}_2 .
+\]
+Including the other case and using the triangle inequality yields
+\[
+ \norm s_2\leq C\norm{s-Gw}_2,\qquad
+ C=1+b\max\{1,(2b+1)\norm B/\varepsilon\}.
+\]
+This constant depends only on the plant bound, the certificate and the margin.
+
+\hd{Why continuation is essential}
+The estimate so far assumes $s\in\ell_2$. To avoid assuming closed-loop stability, put $A_\tau s=s-\tau G\psi(s)$. Every $A_\tau$ has a causal inverse by forward recursion. Starting from $A_0=I$, continuation on a sufficiently fine grid first supplies a provisional finite gain at the next point. Truncating the disturbance and solving again then gives a finite-energy trajectory with the same prefix. Reapplying the estimate restores the bound $C$ at each step. At $\tau=1$ use $|y_t|\leq\kappa|s_t|$. The resulting norm gain $\kappa C$ is independent of $\varphi$ and $T$.
+
+{\small\key{Lean}\quad \src{IOConverse}{IO.common_estimate}, \src{Homotopy}{endpoint}, \src{IOConverse}{IO.wellposed}, \src{IOConverse}{IO.convolution_iff}.}
+
+\pagehead{05 \quad / \quad STATE SPACE}{A second converse with quadratic storage}
+Assume now a finite-dimensional real realisation $p^+=Ap+By$, $s=Cp+d$, with $A$ Schur and $p_0=0$. Put $b=1/\kappa$ and $x=s-by$. The storage development uses $\col(X,Y)$, with the residual first and the physical output second. If $z$ denotes the stack on page 2, the new stack is $Tz$ where $T=\left[\begin{smallmatrix}0&I\\\kappa I&0\end{smallmatrix}\right]$. The matrix representing the same form becomes $T^{-\top}PT^{-1}$.
+
+\hd{Theorem 2 \enspace\textnormal{(Schur realisations)}}
+Under these assumptions, (2) is equivalent to a valid symmetric full block $M$ for some $N$, a nonnegative quadratic storage $V$ and numbers $\varepsilon,H_d>0$ such that
+\begin{equation}
+ V(\xi^+)-V(\xi)+\col(X,Y)^\top M\col(X,Y)
+ \leq H_d d^2-\varepsilon(\norm{\xi}^2+u^2). \tag{8}
+\end{equation}
+Here $\xi=(p,\bar x,\bar y)$ stores the state and $n=N-1$ past pairs. Append $Cp-bu+d$ and $u$ to obtain $X,Y$. Update $p$ with free input $u$ and discard the oldest pair. Equation (8) holds for \emph{every} augmented state, input and disturbance. On the feedback graph summation gives squared gain $H_d/\varepsilon$. The zero-disturbance inequality follows by setting $d=0$.
+
+\hd{How the proof covers unreachable states}
+In contractive coordinates choose $\delta,L>0$ so that for arbitrary $p,u,r$,
+\[
+ \delta\norm{Ap+Bu+r}^2+\norm p^2+(Cp)^2
+ \leq\delta\norm p^2+L(u^2+\norm r^2).
+\]
+Fix the endpoint $q_n=p$ and define $e_i=\norm{q_{i+1}-Aq_i-B\bar y_i}^2+(\bar x_i-Cq_i+b\bar y_i)^2$. With $\lambda=\gamma^2$, $\alpha=2\lambda\delta+1$, $R=\alpha L+\lambda(2L+2)+1$, the storage is
+\[
+ \min_{q_0,\ldots,q_{n-1}}\left\{\alpha\delta\norm{q_0}^2+
+ R\sum_{i<n}(i+1)e_i+\tfrac12\sum_{i<n}(n-i)\bar y_i^2\right\}.
+\]
+Every history is admissible at a cost. At zero augmented state, zero cost forces every $q_i=0$. Eliminating the past states therefore yields a quadratic minimum. Shifting an optimal history leaves a strict margin for $N\geq2\alpha L$. This construction does not require reachability of the augmented system.
+
+\hd{Removing the coordinate restriction}
+Gelfand's formula gives $m\geq1$ with $\norm{A^m}<1$. The embedding $p\mapsto(p,Ap,\ldots,A^{m-1}p)$ induces a norm whose squared decrease is $\norm p^2-\norm{A^mp}^2$. It dominates the original norm, so pulling storage back preserves strictness. A minimal stable rational realisation is a natural choice. Any Schur realisation suffices.
+
+{\small\key{Lean}\quad \src{Converse}{Converse.robust_iff}, \src{Converse}{Converse.free_plant}, \src{Schur}{Converse.schur_iff}.}
+
+\pagehead{06 \quad / \quad LITERATURE}{Which question does each result answer?}
+The word \emph{complete} can refer to a search over a fixed multiplier family, an exact description of admissible finite data, or an equivalence with robust stability. Only the last meaning is at issue in Theorem 1.
+
+\begingroup\small
+\begin{tabular}{@{}p{38mm}p{55mm}p{60mm}@{}}
+\toprule
+\key{Work} & \key{Question and result} & \key{Relation to this development}\\\midrule
+Megretski \& Rantzer (1997) \refn{1} &
+Given an IQC along a well-posed homotopy and strict plant separation, is the loop stable? Theorem 1 gives sufficiency. &
+The discrete-time Lean library proves this direction. The present necessity proof constructs a particular multiplier from the gain bound.\\[4pt]
+O'Shea \& Younis, Zames \& Falb, Willems \& Brockett \refn{2}--\refn{4} &
+Multiplier and rearrangement methods exploit monotonicity. Signed finite data lead to structured cross terms. &
+The finite OZF cross-term characterisation is recovered. Allowing both diagonal blocks of $P$ enlarges the available forms.\\[4pt]
+Carrasco et al. (2020) \refn{5} &
+Can a successful discrete-time IIR Zames--Falb search be replaced by a finite-order FIR search? Yes, with order free under the paper's hypotheses. &
+This is completeness \emph{within} a family. Theorem 1 starts from robust stability itself and produces a full block.\\[4pt]
+Su et al. (2023) \refn{6} &
+What steps would prove necessity of LTI OZF multipliers? They separate graph description, losslessness and time invariance. &
+The finite-data argument gives a direct valid full form. The Toeplitz estimate provides separation without extracting a classical OZF multiplier.\\[4pt]
+Kharitenko \& Scherer (2024) \refn{7} &
+A Kronecker lifting gives an exact OZF test for the lifted problem. &
+The uncertainty class matters. Here the nonlinearity is one real scalar function reused at each time. The multiplier family grows instead.\\[4pt]
+Kharitenko (2026) \refn{8} &
+An exact finite cone, a sufficient hard-IQC test and a reported stable scalar loop beyond OZF. &
+This is the closest comparison. Theorem 1 supplies the general stability-to-certificate implication for the stated scalar convolution class.\\[4pt]
+Khong \& Kao (2019) \refn{9} &
+For LTI systems, robust stability against a class specified by an IQC can imply the complementary IQC. &
+Here the class is specified by pointwise slope bounds. Both window length and multiplier are existential unknowns.\\
+\bottomrule
+\end{tabular}
+\endgroup
+
+\hd{What follows for the classical conjecture?}
+The implication from an OZF certificate to stability survives. Its reverse is a different assertion. Theorem 1 permits all forms satisfying (3). A failure of classical OZF necessity is compatible with this result. The proof gives no route from robust stability to an OZF cross term alone.
+
+\pagehead{07 \quad / \quad CLOSEST COMPARISON}{Finite forms, plant examples and relaxations}
+\hd{A two-sample result that Lean checks}
+Following the finite example in \refn{8}, set
+\[
+ B=\begin{bmatrix}3/4&1\\-2&3/4\end{bmatrix},\qquad
+ P=\begin{bmatrix}I&B^\top\\B&I\end{bmatrix}.
+\]
+The repository proves (3) for this $P$ by a case split on the signed orderings. It also shows that $z^\top Pz-X^\top M W$ cannot be globally positive semidefinite for any doubly hyperdominant $M$. Two tests suffice to see the contradiction.
+
+At $W=(1,0)$ and $X=(0,1)$ the full form equals $-2$, forcing $M_{21}\leq-2$. The second row sum gives $M_{22}\geq2$. Now set $W=(0,1)$ and $X=(-1,1/4)$. The full form is $7/16$, whereas $-M_{12}+M_{22}/4\geq1/2$. These are tests of the proposed PSD remainder on arbitrary vectors. The vectors need not belong to the nonlinearity graph.
+
+\panel{\key{Logical distinction.} Strict inclusion of two cones of finite forms does not, by itself, give a plant that only the larger cone can certify. Such a plant requires a separate stability result and an exclusion of the smaller class.}
+
+\hd{What the preprint reports}
+Kharitenko \refn{8}, Example 2, considers
+\[
+ G_1(z)=\frac{1.1z+0.6}{z^2+1.8z+0.9}.
+\]
+It reports a stability certificate for $\kappa=2$ at $N=4$ beyond the OZF limit for that example. The present repository checks the two-sample cone separation. It does not check the preprint's rational plant certificate or its exclusion of all OZF multipliers. Pages 9--10 give independent, exact arithmetic checks of a new witness and of an OZF obstruction for this plant. These checks are separate from the Lean library.
+
+\hd{Two distinct uses of positive semidefiniteness}
+The preceding strict inclusion concerns adding a PSD remainder to a cross term in the original coordinates. A different restriction asks, separately for each order, for
+\[
+ K_\sigma^\top P K_\sigma=S_\sigma+R_\sigma,\qquad
+ S_\sigma\succeq0,\quad (R_\sigma)_{ij}\geq0 .
+\]
+This is a sufficient semidefinite relaxation of the exact test. Lecture 14 of the project notes \refn{10} develops an eventual-necessity argument for this restriction in the Schur setting. The audited Lean theorems use exact copositivity. They do not establish that strengthening or extend it to all $\ell_1$ kernels.
+
+{\small\key{Lean}\quad \src{COPExample}{OZF.Example.certificate}, \src{COPExample}{OZF.Example.beyond}.}
+
+\pagehead{08 \quad / \quad KHARITENKO'S EXAMPLE}{A four-sample certificate at slope two}
+\key{Independent calculation.} Take Example 2 of \refn{8}, with $\kappa=2$. The poles $-0.9\pm0.3\mathrm{i}$ have modulus $\sqrt{0.9}<1$, so $h\in\ell_1$ and $h_0=0$. With $q=e^{-\mathrm{i}\omega}$ the normalised plant and its residual satisfy
+\[
+ D=10+18q+9q^2,\qquad H=2G_1=\frac{22q+12q^2}{D},\qquad
+ H-1=\frac{-10+4q+3q^2}{D}.
+\]
+We searched directly for a frequency-domain certificate in the coordinates of Theorem 1. The resulting integer matrix is independent of the storage matrices printed in the preprint. No frequency grid is used.
+\begin{center}
+\begingroup\setlength{\arraycolsep}{3.2pt}\fontsize{8.7}{10.3}\selectfont
+$P=\begin{bmatrix}
+806275 & -644976 & 337681 & -202676 & -93855 & -869297 & 140459 & -188168\\
+-644976 & 627774 & -450446 & 262923 & 624026 & 706896 & -644683 & -320855\\
+337681 & -450446 & 445440 & -267223 & -738532 & 568819 & 1288215 & -225333\\
+-202676 & 262923 & -267223 & 185958 & 197537 & -299118 & 186662 & 636315\\
+-93855 & 624026 & -738532 & 197537 & 819825 & 699121 & -144179 & -350780\\
+-869297 & 706896 & 568819 & -299118 & 699121 & 850210 & 180993 & -190576\\
+140459 & -644683 & 1288215 & 186662 & -144179 & 180993 & 442751 & 233709\\
+-188168 & -320855 & -225333 & 636315 & -350780 & -190576 & 233709 & 238915
+\end{bmatrix}$
+\endgroup
+\end{center}
+
+\hd{Nonlinearity test}
+For each of the $5!=120$ anchored orders, the supplied witness gives a symmetric entrywise nonnegative integer matrix $R_\sigma$ with
+\[
+ K_\sigma^\top P K_\sigma-R_\sigma\succ9000 I_8.
+\]
+The checker rebuilds every $K_\sigma$ and tests the shifted remainder by exact rational elimination. Reversing an order reverses both gap vectors and changes the reconstruction sign. Thus 60 stored matrices suffice to verify all 120 inequalities.
+
+\hd{Frequency test}
+Write $u=(1,q,\ldots,q^5)^\top$ and define $C$ by $Cu=DZ_4$. Its first four rows contain the coefficients $(10,18,9)$ shifted by $3,2,1,0$ positions. The last four use $(-10,4,3)$ with the same shifts. The accompanying integer $Q\succ9000 I_6$ makes every upper diagonal sum of $C^\top PC+Q$ zero, including the trace. These six sums are exactly its nonnegative Laurent coefficients on the unit circle. By symmetry,
+\[
+ |D|^2Z_4^*P Z_4=-u^*Qu<-54000,\qquad
+ Z_4^*P Z_4<-\frac{54000}{1369},
+\]
+since $|D|\leq37$. Thus (3) and (4) both hold. Theorem 1 gives uniform stability. The margin depends on scaling $P$ and is not an estimate of the closed-loop gain.
+
+\key{Search recipe.} Minimise $\operatorname{tr}P$ with the six diagonal sums fixed to zero, $Q\succeq I$ and $K_\sigma^\top P K_\sigma-R_\sigma\succeq I$, $R_\sigma\geq0$ entrywise. Scale by $10^4$, round, then correct the first row and column of $Q$ to restore the sums.
+
+{\small\key{Evidence.} Clarabel returned an approximate candidate with an accuracy warning. The proof uses the final integers only. The supplement contains \code{witness4.json} and a Python standard-library checker. This plant calculation is outside the audited Lean commit.}
+
+\pagehead{09 \quad / \quad KHARITENKO'S EXAMPLE}{Why classical OZF fails on the same plant}
+Use the two-frequency duality approach of \refn{11}. In our positive-feedback convention let $F=1-H$. The classical non-odd OZF class consists, up to a positive scale, of symbols with nonpositive off-centre coefficients and diagonal dominance. Equivalently,
+\[
+ M(q)=c+\sum_{k\in\mathbb Z\setminus\{0\}} b_k(1-q^k),\qquad
+ c\geq0,\quad b_k\geq0,\quad\sum b_k<\infty .
+\]
+The test requires a strictly positive uniform lower bound on $\operatorname{Re}(FM)$. The convention $\operatorname{Re}(\overline F M)$ is equivalent by reversing the real coefficients of $M$. Continuity extends an almost-everywhere uniform bound to each frequency.
+
+\hd{An exact obstruction}
+Let $q_m=\exp(-2\pi\mathrm{i}m/5)$ and set
+\[
+ \mathcal L(M)=5\operatorname{Re}\big(F(q_1)M(q_1)\big)
+                +\operatorname{Re}\big(F(q_2)M(q_2)\big).
+\]
+A successful multiplier would give $\mathcal L(M)>0$. Powers only depend on $k\bmod 5$ at these points. Multiplication by $\overline D$ in the numerator and denominator and $\cos(2\pi/5)=(\sqrt5-1)/4$ give the following exact values.
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Generator $M$ & $8282\,\mathcal L(M)$ & $\mathcal L(M)$, rounded\\\midrule
+$1$ & $-73002+20932\sqrt5$ & $-3.1631$\\
+$1-q$ & $-194655+50130\sqrt5$ & $-9.9687$\\
+$1-q^2$ & $24315-13286\sqrt5$ & $-0.6512$\\
+$1-q^3$ & $-128325+41282\sqrt5$ & $-4.3487$\\
+$1-q^4$ & $-66345+26534\sqrt5$ & $-0.8468$\\
+\bottomrule
+\end{tabular}
+\end{center}
+The missing residue $k=0\bmod 5$ contributes zero for $1-q^k$. Absolute summability permits termwise evaluation. Hence $\mathcal L(M)\leq0$ for the entire class, including two-sided IIR multipliers. This excludes strict OZF separation at $\kappa=2$. It does not compute the optimal slope.
+
+\hd{Why the explicit converse construction needs a longer window}
+For this plant $H(\pi)=-10$ and $H_0=0$. Even one term in (6) gives $Z_N^*P_N(g)Z_N\geq100g-N$ at $\pi$. Any valid prefix bound has $g\geq1$ by the identity normalised nonlinearity and an impulse in the final sample. Thus (5) needs $N\geq101$ for strict separation. The free full block on page 9 works at $N=4$. This gap concerns the construction. It establishes no lower bound on the order of an unrestricted full-block certificate.
+
+\pagehead{10 \quad / \quad FORMAL VERIFICATION}{What the kernel checked}
+The source snapshot was exported from \href{\repo/commit/\rev}{\code{ef842e4}} and rebuilt in a clean project directory with Lean 4.36.0 and the pinned Mathlib sources. The build succeeded. All four audit files passed with warnings treated as errors. Their 81 dependency reports cover 80 distinct declarations. Each lists only \code{propext}, \code{Classical.choice} and \code{Quot.sound}. There is no \code{sorryAx} in these reports.
+
+\hd{Proof map \enspace\textnormal{(links to the archived revision)}}
+\begingroup\small
+\begin{tabular}{@{}p{62mm}p{95mm}@{}}
+\toprule
+\key{Lean declaration or file} & \key{Interpretation and limits}\\\midrule
+\src{Energy}{finiteEnergy_iff}, \src{Homotopy}{endpoint} & Bounded prefix energy is equivalent to summability of squared norms. Continuation lifts a uniform estimate to the endpoint.\\
+\src{Feedback}{feedback_iqc}, \src{Frequency}{classical_iqc} & Time and frequency sufficiency with both disturbances. Linearity allows $v=G(\Delta v+e)+f$ to be reduced using $f+Ge$, then both outputs are bounded.\\
+\src{LTI}{lti_represents}, \src{HInfinity}{hInfNorm_eq} & Real finite-gain MIMO LTI operators admit a DTFT representation. Their induced gain equals the essential supremum of the boundary operator norm.\\
+\src{OZF}{OZF.full_iff}, \src{WindowIQC}{OZF.cop_frequency} & Exact finite graph test, overlapping-window IQCs and strict plant separation as a sufficient condition.\\
+\src{Converse}{Converse.one_window_iff}, \src{Schur}{Converse.schur_iff} & One-window test with a plant-dependent threshold, and the Schur storage equivalence. The spectrum is taken on complex covectors.\\
+\src{IOConverse}{IO.physical_iff} & Theorem 1 with arbitrary positive slope bound. The proof derives convolution gain, DTFT representation and well-posedness.\\
+\bottomrule
+\end{tabular}
+\endgroup
+
+\hd{Reproducing the checks}
+From the repository root, with the pinned toolchain and dependencies available, run
+\begin{small}
+\begin{verbatim}
+git checkout ef842e458c443c9e7630bfa616b9499dce2ac620
+lake exe cache get
+lake build
+for f in Check IQCAudit OZFAudit IOAudit; do
+  lake env lean -DwarningAsError=true "$f.lean" || exit 1
+done
+\end{verbatim}
+\end{small}
+The audits include a zero plant that admits a certificate and a unit delay under unit positive feedback that cannot admit one. They check examples, not the completeness of the definitions against every intended physical model.
+
+\panel{\key{Separate check.} Run \code{python3 verify.py} in the supplement for pages 9--10. This verifies integer and rational inequalities. The link between those inequalities and the abstract Lean definitions is explained mathematically in this report.}
+
+\pagehead{11 \quad / \quad SOURCES}{References and scope of the comparison}
+\begingroup\small
+\bib{1}{A. Megretski and A. Rantzer, \href{https://doi.org/10.1109/9.587335}{System analysis via integral quadratic constraints}, \emph{IEEE Transactions on Automatic Control}, 42(6), 819--830, 1997. See Theorem 1 and its proof.}
+\bib{2}{R. O'Shea and M. Younis, A frequency-time domain stability criterion for sampled-data systems, \emph{IEEE Transactions on Automatic Control}, 12(6), 719--724, 1967.}
+\bib{3}{G. Zames and P. L. Falb, \href{https://doi.org/10.1137/0306007}{Stability conditions for systems with monotone and slope-restricted nonlinearities}, \emph{SIAM Journal on Control}, 6, 1968.}
+\bib{4}{J. C. Willems and R. W. Brockett, \href{https://doi.org/10.1109/TAC.1968.1098999}{Some new rearrangement inequalities having application in stability analysis}, \emph{IEEE Transactions on Automatic Control}, 13(5), 539--549, 1968.}
+\bib{5}{J. Carrasco, W. P. Heath, N. S. Ahmad, S. Wang and J. Zhang, \href{https://doi.org/10.1109/TAC.2019.2958848}{Convex searches for discrete-time Zames--Falb multipliers}, \emph{IEEE Transactions on Automatic Control}, 65(11), 4538--4553, 2020.}
+\bib{6}{L. Su, P. Seiler, J. Carrasco and S. Z. Khong, \href{https://doi.org/10.1016/j.automatica.2023.110872}{On the necessity and sufficiency of discrete-time O'Shea--Zames--Falb multipliers}, \emph{Automatica}, 150, 110872, 2023.}
+\bib{7}{A. Kharitenko and C. W. Scherer, \href{https://doi.org/10.1109/TAC.2024.3362859}{On the exactness of a stability test for discrete-time Lur'e systems with slope-restricted nonlinearities}, \emph{IEEE Transactions on Automatic Control}, 2024.}
+\bib{8}{A. Kharitenko, \href{https://arxiv.org/abs/2607.23599}{Existence of stable Lur'e systems for which the O'Shea--Zames--Falb stability test fails}, arXiv:2607.23599, 2026. In particular, Examples 1 and 2, Theorem 2 and Corollary 1.}
+\bib{9}{S. Z. Khong and C.-Y. Kao, \href{https://arxiv.org/abs/1905.10600}{Converse theorems for integral quadratic constraints}, arXiv:1905.10600, 2019.}
+\bib{10}{J. Carrasco, \emph{Copositive matrices and robust stability}, project study notes, Lecture 14, especially (14.1) and (14.5), December 2026. Internal mathematical background.}
+\bib{11}{J. Zhang, J. Carrasco and W. P. Heath, \href{https://arxiv.org/abs/2008.11975}{Duality bounds for discrete-time Zames--Falb multipliers}, arXiv:2008.11975, 2020.}
+\endgroup
+
+\hd{Interpretation and remaining work}
+This is a targeted comparison. The discussion of \refn{8} uses indexed excerpts and summaries. Its Appendix A was not used as numerical input. The independent witness here certifies one slope value. A useful next formalisation would check the concrete certificate and dual obstruction inside Lean.
+
+The two formulations give independent routes to a certificate. Proving a general KYP equivalence for an arbitrary fixed multiplier and a possibly nonminimal augmented realisation would be a different task. Neither Theorem 1 nor Theorem 2 needs that implication.
+
+The exact COP test can require $(N+1)!$ orderings before symmetry reduction. Existence does not imply an efficient search. Extending the direct converse to all bounded $\ell_2$ LTI maps would require a replacement for the uniform tail estimate in (6). The MIMO norm theorem alone supplies no such estimate.
+\end{document}

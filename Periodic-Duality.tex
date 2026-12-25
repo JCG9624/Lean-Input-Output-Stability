@@ -1,0 +1,185 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,top=24mm,bottom=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs,array,xcolor,fancyhdr}
+\definecolor{navy}{HTML}{15334B}
+\definecolor{teal}{HTML}{006D68}
+\definecolor{ice}{HTML}{EBF5F4}
+\definecolor{muted}{HTML}{455E70}
+\usepackage[colorlinks=true,urlcolor=teal,linkcolor=teal,pdftitle={Periodic duality for absolute stability}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{muted}DISCRETE-TIME ABSOLUTE STABILITY}
+\fancyhead[R]{\small\sffamily\color{teal}RESEARCH NOTE}
+\fancyfoot[L]{\small\sffamily\color{muted}Periodic residuals \enspace / \enspace Duality}
+\fancyfoot[R]{\small\sffamily\color{teal}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{7pt}\setlength{\belowdisplayskip}{7pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.22}
+\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\col}{\operatorname{col}}
+\newcommand{\COP}{\operatorname{COP}}
+\newcommand{\hd}[1]{\par\smallskip{\large\bfseries\color{navy}#1\par}\nobreak}
+\newcommand{\pagehead}[2]{\newpage{\small\sffamily\bfseries\color{teal}#1\par}\vspace{2pt}{\LARGE\bfseries\color{navy}#2\par}\vspace{2pt}}
+\newcommand{\panel}[1]{\par\smallskip\noindent\begingroup\setlength{\fboxsep}{10pt}\colorbox{ice}{\parbox{\dimexpr\linewidth-20pt\relax}{#1}}\endgroup\par\smallskip}
+\newcommand{\key}[1]{{\sffamily\bfseries\color{teal}#1}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\rev}{ef842e458c443c9e7630bfa616b9499dce2ac620}
+\newcommand{\res}{\rho_p(\kappa)}
+\newcommand{\ga}{\gamma_\star(\kappa)}
+\newcommand{\bst}{\beta(\kappa)}
+\newcommand{\ii}{\mathrm i}
+\newcommand{\T}{\mathsf T}
+\begin{document}
+{\small\key{INPUT--OUTPUT THEORY \quad / \quad DISCRETE TIME}}\par
+{\LARGE\bfseries\color{navy}Periodic duality for absolute stability\par}
+{\large Approximate orbits, finite certificates and the worst-case gain\par}
+\panel{\key{Main result.} Absolute stability fails exactly when admissible periodic input--output pairs require arbitrarily little disturbance relative to their output. In fact, this happens at every sufficiently large period for any fixed tolerance. A single period can also prove stability if its minimum residual exceeds a computable boundary term.}
+
+\hd{Plant, nonlinearities and gain}
+Consider the real scalar positive-feedback system from rest
+\[
+ s_t=d_t+\sum_{k=0}^{t}h_k y_{t-k},\qquad y_t=\varphi(s_t),\qquad
+ h_0=0,\quad \sum_{k\ge0}|h_k|<\infty.
+\]
+One time-invariant function fixes zero and has all incremental slopes in $[0,\kappa]$, $\kappa>0$. Strict properness gives a unique solution recursively. Let $\ga$ be the least common bound in $\norm{y}_{[0,T)}\le\gamma\norm d_{[0,T)}$ for all horizons, disturbances and such functions. Set $\bst=1/\ga$, with $1/\infty=0$. All norms of signals and blocks are Euclidean energy norms.
+
+\hd{A finite optimisation problem}
+For $p\ge1$ define the circular steady-state plant and the anchored graph cone
+\[
+ (G_p y)_j=\sum_{k\ge0}h_k\,y_{(j-k)\bmod p},\qquad
+ \mathcal S_p=\{(y,x):(y_i-y_j)(x_i-x_j)\ge0\ \ \forall i,j=0,\ldots,p\},
+\]
+where $y_p=x_p=0$ are extra comparison values. The output is $y$ and $x=s-y/\kappa$. Each such pair admits an interpolating function. Sort by $y$ and break ties by $x$. In this order $s=x+y/\kappa$ is nondecreasing, equal $s$ imply equal $y$, and linear interpolation including zero has the required slopes. Extend constantly outside the data.
+\[
+ \boxed{\displaystyle
+ \res=\min_{\substack{(y,x)\in\mathcal S_p\\\norm y=1}}
+ \norm{x+\kappa^{-1}y-G_py}.} \tag{1}
+\]
+The minimum is attained since a residual sublevel set bounds $x$ when $\norm y=1$. Scaling both vectors preserves graph feasibility. Write
+\[
+ t_j=\sum_{k>j}|h_k|,\qquad B_p=2\left(\frac1p\sum_{j=0}^{p-1}t_j^2\right)^{1/2}.
+\]
+The tails go to zero, hence $B_p\to0$. There is no assumption of rationality or a finite-dimensional realisation.
+
+\pagehead{01 \quad / \quad STABILITY}{A single-period test and its converse}
+\panel{\key{Theorem 1.} The following statements are equivalent.\par
+(i) The interconnection has a common finite input--output gain.\par
+(ii) $\inf_{p\ge1}\res>0$.\par
+(iii) For at least one $p\ge1$, $\res>B_p$.\par
+Equivalently, stability fails if and only if $\res\to0$. In that case $\res\le B_p$ at every period.}
+
+\hd{From finite prefixes to periodic pairs}
+Fix an admissible pair and write $d^{\rm per}=s-G_py$. Repeat $s,y$ from time zero. For each starting phase $a$, the disturbance realising these samples from rest at step $j$ differs from $d^{\rm per}_{(a+j)\bmod p}$ by at most $t_j\norm y_\infty$. Apply a prefix gain $\gamma$ over $n$ samples, sum over phases and divide by $n$ to obtain
+\[
+ \norm y^2\le\frac{\gamma^2}{n}\sum_{j=0}^{n-1}
+ \sum_{i=0}^{p-1}(|d_i^{\rm per}|+t_j\norm y_\infty)^2.
+\]
+Ces\`aro convergence gives $\norm y\le\gamma\norm{d^{\rm per}}$, proving (i) implies (ii). Since $B_p\to0$, (ii) implies (iii).
+
+\hd{From one period to a full copositive certificate}
+Use the normalised plant $H=\kappa G$, output $w=y/\kappa$ and $s=w+x$. If (iii) holds, choose $g>0$ with $g(\kappa\res)^2\ge1$ and $g(\kappa B_p)^2<1$. The real quadratic form
+\[
+ Q(w,x)=g\norm{w+x-\kappa G_pw}^2-\norm w^2
+\]
+is nonnegative on $\mathcal S_p$ by (1). On the complex plant graph take $w_j=e^{\ii(j-p+1)\omega}b$ and $x_j=(H(e^{\ii\omega})-1)w_j$. Evaluate the Hermitian extension of $Q$. At row $j$ the true and wrapped convolutions agree for $k\le j$. For larger lags their difference has modulus at most $2\kappa t_j|b|$. Thus
+\[
+ Q(w,x)\le -p\big[1-g(\kappa B_p)^2\big]|b|^2 .
+\]
+This is the strict frequency inequality of the full-block input--output theorem [1]. Its sufficiency direction proves (i). No compactness of spectral measures or conjecture about exact periodic orbits is required. \hfill$\square$
+
+\textbf{Quantifiers.} The functions interpolating approximate orbits may vary with $p$. Failure here means there is no uniform gain over the class. It need not provide a single function with an exact periodic solution.
+
+\pagehead{02 \quad / \quad QUANTITATIVE EXTENSION}{Recovering the worst-case gain}
+\panel{\key{Theorem 2.} For every $p\ge1$ the physical residual satisfies
+\[
+ \boxed{\max\{0,\res-B_p\}\le\bst\le\res.}\tag{2}
+\]
+In particular $\res\to\bst$ and $\inf_p\res=\bst$. The sequence need not be assumed monotone. This quantitative extension is proved here on paper.}
+
+\hd{Proof by summing over translated windows}
+The upper bound on $\bst$ is the phase-averaging estimate on page 2. For the lower bound there is only something to prove if $\res>B_p$. Theorem 1 then gives stability. Take a finite-support disturbance from rest. The output is in $\ell_2$ by stability, and so is $s$ by absolute summability of $h$. Extend all three signals by zero for negative times, which preserves the graph through zero.
+
+For $a\in\mathbb Z$, write $Y_a=(y_{a+j})_{j=0}^{p-1}$ and similarly $S_a,D_a$. Apply (1) to each window, including the trivial case $Y_a=0$, to obtain
+\[
+ \res\norm{Y_a}\le\norm{D_a+E_a},\qquad
+ (E_a)_j=\sum_{k>j}h_k
+ \left(y_{a+j-k}-y_{a+((j-k)\bmod p)}\right).
+\]
+For a fixed row $j$ each term in parentheses is a difference of two translates of the entire output as $a$ varies. Translation is an isometry on bilateral $\ell_2$. The triangle inequality and absolute convergence therefore give
+\[
+ \left(\sum_a |(E_a)_j|^2\right)^{1/2}\le 2t_j\norm y,
+ \qquad \sum_a\norm{E_a}^2\le p B_p^2\norm y^2.
+\]
+Every sample occurs in exactly $p$ windows. Taking the $\ell_2$ norm over $a$ now gives
+\[
+ \sqrt p\,\res\norm y\le\sqrt p\,\norm d+\sqrt p\,B_p\norm y.
+\]
+Truncate an arbitrary disturbance after any chosen prefix. The output on that prefix is unchanged by strict properness. Thus $1/(\res-B_p)$ is a common prefix gain. This proves (2) and the limit follows by squeezing. \hfill$\square$
+
+\hd{What computation buys us}
+Any feasible pair with residual ratio $u>0$ proves $\ga\ge1/u$. A certified global lower bound $\ell>B_p$ proves $\ga\le1/(\ell-B_p)$. For $|h_k|\le C r^{k-1}$, $k\ge1$, $0<r<1$, one has $B_p\le2C/[(1-r)\sqrt{p(1-r^2)}]$. The boundary term can therefore be conservative for slowly decaying plants.
+
+\pagehead{03 \quad / \quad COMPUTATION}{Bounding the slope margin}
+Define $\kappa_{\rm AS}=\sup\{\kappa>0:\ga<\infty\}$. A zero residual at any period provides an upper bound on this margin. A small positive residual is evidence of high gain. By itself it gives no upper bound on the slope margin.
+
+\hd{A linear search for exact obstructions}
+Put $\alpha=1/\kappa$. For a permutation $\sigma$ of the $p$ samples and the anchor, let $D_\sigma$ take consecutive differences in that order, inserting zero at the anchor. An exact orbit in that order is equivalent to
+\[
+ D_\sigma y\ge0,\qquad D_\sigma(G_p-\alpha I)y\ge0,\qquad
+ \mathbf 1^\top D_\sigma y=1.
+\]
+The last equality fixes the range of the anchored samples by positive scaling. For fixed $\alpha$ and order these are linear constraints. Feasibility is monotone as $\alpha$ decreases. One can use bisection and stop on the first witness if only an upper bound is needed.
+
+For nonzero residuals the unit sphere in (1) makes global minimisation harder. At fixed $y$, minimising over $x$ is least-squares fitting under the graph order constraints, with no ordering required within a tie. A local minimum supplies a feasible upper bound on $\res$. Certifying a lower bound requires a global argument. Equivalently, $\res\ge r$ for $r\ge0$ tests nonnegativity of the specific form $\norm{x+\alpha y-G_py}^2-r^2\norm y^2$ on $\mathcal S_p$.
+
+\hd{Kharitenko's Example 2 [2]}
+Take $G(z)=(1.1z+0.6)/(z^2+1.8z+0.9)$ and $p=3$. For the cyclic unit delay $S$ with $S^3=I$, direct multiplication gives
+\[
+ G_3=(10I+18S+9S^2)^{-1}(11S+6S^2)
+ =\frac{1}{2701}\begin{bmatrix}
+1980&-1461&722\\722&1980&-1461\\-1461&722&1980
+\end{bmatrix}.
+\]
+With $y=(1,0,0)^\top$, $s=G_3y$ and $\alpha=34/73$,
+\[
+ x=s-\alpha y=(722,722,-1461)^\top/2701.
+\]
+The anchored inequalities hold. For instance $\varphi(s)=\min\{1,\max\{0,(73/34)(s-722/2701)\}\}$ interpolates the samples. Thus
+\[
+ \rho_3(73/34)=0,\qquad \boxed{\kappa_{\rm AS}\le73/34=2.1470588\ldots}.
+\]
+This recovers the known upper bound. Proving equality requires stability for slopes approaching it from below. The earlier four-sample certificate at $\kappa=2$ gives a lower bound.
+
+\pagehead{04 \quad / \quad FORMALISATION}{What Lean verifies}
+The accompanying source extends [1] in the namespace \code{DiscreteIQC.IO.Periodic}. The proof uses the full-block sufficiency theorem through \code{IO.convolution_iff}. There is no dependency on a formalisation of the earlier measure-duality note.
+
+\hd{Reading the definitions}
+The code uses $w=y/\kappa$, $x=s-w$, and plant $\kappa h$. In these coordinates $\norm{s-\kappa G_p w}/\norm w$ is $\kappa$ times the physical residual ratio, and the tail term is scaled by the same factor. The code compares \emph{squared} energies. It avoids defining a minimiser by quantifying over all graph pairs.
+\[
+ \text{\code{Approx}}\quad\Longleftrightarrow\quad
+ \forall\varepsilon>0\ \ \forall\text{ sufficiently large }p\
+ \exists (w,x)\in\mathcal S_p:\quad
+ \norm{w+x-\kappa G_pw}^2<\varepsilon\norm w^2 .
+\]
+The strict inequality forces $w\ne0$. In \code{Pass}, $g$ bounds squared gain from disturbance to normalised output. In \code{Clears}, the condition $g\,\mathrm{cost}<p$ uses $\mathrm{cost}=4\kappa^2\sum_{j<p}t_j^2$ for this scaled plant.
+
+\begin{tabular}{@{}p{.37\linewidth}p{.59\linewidth}@{}}
+\toprule
+Lean declaration & Statement checked\\\midrule
+\code{periodic_of_prefix} & Every uniform prefix gain holds on each period.\\
+\code{finite_test} & One periodic estimate clearing the tail threshold supplies a strict full multiplier.\\
+\code{single_period_iff} & The existence of such a period is equivalent to normalised robust stability.\\
+\code{physical_periodic_iff} & The physical stability property is equivalent to one common periodic bound after scaling.\\
+\code{physical_duality} & Failure of physical stability is equivalent to the approximate-orbit statement above.\\
+\code{exact_orbit} & A nonzero exact periodic graph witness excludes robust stability.\\
+\bottomrule
+\end{tabular}
+
+\panel{\key{Verification boundary.} Theorem 1 is formalised in equivalent quantified form. The translated-window proof of Theorem 2, the optimisation discussion and the specific numerical example are mathematical arguments in this note. The included axiom audit for the five principal results lists only \code{propext}, \code{Classical.choice} and \code{Quot.sound}.}
+
+\hd{Sources}
+{\small [1] \href{https://github.com/JCG9624/Lean-Input-Output-Stability/tree/\rev}{Lean Input--Output Stability}, base revision \code{ef842e4}, \code{IOConverse.lean}. The periodic module accompanies this note separately.\par
+[2] A. Kharitenko, \href{https://arxiv.org/abs/2607.23599}{Existence of stable Lur'e systems for which the O'Shea--Zames--Falb stability test fails}, arXiv:2607.23599, Example 2.}
+\end{document}

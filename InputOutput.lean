@@ -12,3 +12,4 @@ public import InputOutput.DiscreteTime.WindowIQC
 public import InputOutput.DiscreteTime.Converse
 public import InputOutput.DiscreteTime.Schur
 public import InputOutput.DiscreteTime.IOConverse
+public import InputOutput.DiscreteTime.Periodic

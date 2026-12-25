@@ -1,0 +1,234 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=23mm,top=24mm,bottom=24mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,booktabs,array,xcolor,fancyhdr}
+\definecolor{navy}{HTML}{15334B}
+\definecolor{teal}{HTML}{006D68}
+\definecolor{ice}{HTML}{EBF5F4}
+\definecolor{muted}{HTML}{455E70}
+\usepackage[colorlinks=true,urlcolor=teal,linkcolor=teal,pdftitle={Duality for full copositive multipliers}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{muted}DISCRETE-TIME ABSOLUTE STABILITY}
+\fancyhead[R]{\small\sffamily\color{teal}RESEARCH NOTE}
+\fancyfoot[L]{\small\sffamily\color{muted}Copositive multipliers \enspace / \enspace Duality}
+\fancyfoot[R]{\small\sffamily\color{teal}\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{7pt}\setlength{\belowdisplayskip}{7pt}
+\setlength{\emergencystretch}{2em}
+\renewcommand{\arraystretch}{1.22}
+\newcommand{\R}{\mathbb R}\newcommand{\C}{\mathbb C}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\col}{\operatorname{col}}
+\newcommand{\COP}{\operatorname{COP}}
+\newcommand{\hd}[1]{\par\smallskip{\large\bfseries\color{navy}#1\par}\nobreak}
+\newcommand{\pagehead}[2]{\newpage{\small\sffamily\bfseries\color{teal}#1\par}\vspace{2pt}{\LARGE\bfseries\color{navy}#2\par}\vspace{2pt}}
+\newcommand{\panel}[1]{\par\smallskip\noindent\begingroup\setlength{\fboxsep}{10pt}\colorbox{ice}{\parbox{\dimexpr\linewidth-20pt\relax}{#1}}\endgroup\par\smallskip}
+\newcommand{\key}[1]{{\sffamily\bfseries\color{teal}#1}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\rev}{ef842e458c443c9e7630bfa616b9499dce2ac620}
+\newcommand{\M}{\mathcal M}
+\newcommand{\K}{\mathcal C}
+\newcommand{\Sg}{\mathcal S}
+\newcommand{\CP}{\operatorname{CP}}
+\newcommand{\conv}{\operatorname{conv}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\begin{document}
+{\small\key{RESEARCH NOTE \quad / \quad INPUT--OUTPUT STABILITY}}\par
+{\LARGE\bfseries\color{navy}Duality for full copositive multipliers\par}
+{\large A sharp window bound for Kharitenko's second example\par}
+\panel{\key{Main result.} A positive frequency average rules out every strict multiplier of length $N$ exactly when the plant's averaged second moments can be reproduced by a mixture of admissible nonlinear graph samples. For Kharitenko's Example 2 at slope two, two frequencies rule out $N=3$. A certificate at $N=4$ proves that four consecutive samples are necessary and sufficient.}
+
+\hd{From OZF shifts to graph moments}
+Zhang, Carrasco and Heath [1] use positive frequency weights to exclude O'Shea--Zames--Falb (OZF) multipliers. In positive feedback put $F=1-H$. For the general, possibly non-odd, slope class, the classical test seeks $\Re(FM)>0$ uniformly, where
+\[
+ M(q)=c+\sum_{k\in\mathbb Z\setminus\{0\}} b_k(1-q^k),\qquad
+ c,b_k\ge0,\quad \sum_k b_k<\infty,\qquad q=e^{-\mathrm i\omega}.
+\]
+A positive average that is nonpositive on the constant and each shift generator precludes strict positivity. We retain this averaging argument. The full quadratic test requires a different way of checking the sign on \emph{every} multiplier. The key is a factorisation of one real symmetric matrix.
+
+\hd{Setting and sign convention}
+Let $s=G_1y+d$, $y_t=\varphi(s_t)$, from rest. The convolution kernel $h$ is real and absolutely summable with $h_0=0$. The same scalar function fixes zero and has all incremental slopes in $[0,\kappa]$, with $\kappa>0$. Set
+\[
+ w=y/\kappa,\qquad x=s-w,\qquad G=\kappa G_1,\qquad
+ H(\omega)=\sum_{k\ge0}\kappa h_k q^k .
+\]
+Stack $N$ consecutive samples chronologically as $z=\col(W,X)$. Add $W_N=X_N=0$ for comparisons only. Define
+\[
+ \Sg_N=\{z:(W_i-W_j)(X_i-X_j)\ge0,\quad 0\le i,j\le N\}.
+\]
+This is exactly the set of graph samples. Indeed, $W$ and $X$ are nondecreasing in $W+X$. Equal sums force equal components. Interpolating $(W_i+X_i,\kappa W_i)$ linearly, including the origin, and extending constantly at both ends gives an admissible function.
+
+\textbf{Scope.} The general input--output equivalence is from [3]. The dual results below are mathematical arguments. The numerical example has exact arithmetic checks, separate from the Lean development.
+
+\pagehead{01 \quad / \quad THE FIXED WINDOW}{An exact alternative}
+Use $\ip{P}{A}=\tr(PA)$ on real symmetric matrices. Define the mutually dual cones
+\[
+ \K_N=\operatorname{cone}\{zz^\top:z\in\Sg_N\},\qquad
+ \M_N=\K_N^*=\{P:z^\top Pz\ge0\text{ for every }z\in\Sg_N\}.
+\]
+Here cone means finite nonnegative combinations. For $\omega\in[0,\pi]$ set
+\[
+ v_N=(q^{N-1},\ldots,1)^\top,\qquad
+ Z_N=\begin{bmatrix}v_N\\(H-1)v_N\end{bmatrix},\qquad
+ R_N=\Re(Z_N Z_N^*).
+\]
+Then $\ip{P}{R_N}=Z_N^*PZ_N$. Real coefficients give evenness, and continuity makes a uniform almost-everywhere bound valid everywhere.
+
+\panel{\key{Theorem 1.} Exactly one of the following statements holds.\par
+\textbf{Primal.} Some $P\in\M_N$ and $\varepsilon>0$ satisfy $Z_N^*PZ_N\le-\varepsilon$ at every frequency.\par
+\textbf{Dual.} There are frequencies $\omega_j$, weights $\lambda_j\ge0$ summing to one, and $z_\ell\in\Sg_N$ such that
+\[
+ \sum_{j=1}^{m}\lambda_j R_N(\omega_j)=\sum_{\ell=1}^{L}z_\ell z_\ell^\top .
+ \tag{1}
+\]
+One may take $m\le4N-1$ and $L\le N(2N+1)$. Each graph atom may use its own interpolant.}
+
+\hd{Proof}
+Pairing (1) with a primal certificate gives a strictly negative left side and a nonnegative right side. For the converse, $\K_N$ is closed. Its trace-one base is the convex hull of the compact set of $zz^\top$ for unit $z\in\Sg_N$. A convergent sequence in the cone has bounded trace, hence bounded scaling factors.
+
+Let $A=\conv R_N([0,\pi])$, a compact convex set. If $A$ misses $\K_N$, take nearest points $a\in A$, $b\in\K_N$ and put $P=b-a$. The projection inequalities give
+\[
+ \ip{P}{c-b}\ge0\quad(c\in\K_N),\qquad
+ \ip{P}{r-a}\le0\quad(r\in A).
+\]
+Using $c=0,2b$ gives $\ip{P}{b}=0$, hence $P\in\M_N$ and $\ip{P}{r}\le-\norm{P}_F^2<0$. Otherwise an intersection gives (1).
+
+The two symmetric Toeplitz diagonal blocks have $N$ parameters each and the cross block has $2N-1$. The first diagonal entry is fixed at one. Carath\'eodory's theorem in affine dimension at most $4N-2$ gives the frequency bound. The conic version in dimension $N(2N+1)$ gives the atom bound, absorbing coefficients into the vectors. \hfill$\square$
+
+\hd{The best normalised margin}
+The same nearest points give a quantitative identity
+\[
+ \max_{P\in\M_N,\ \norm P_F\le1}\ \min_\omega(-Z_N^*PZ_N)
+ =\operatorname{dist}_F(A,\K_N).
+\]
+Indeed, $-\ip{P}{a}\le\ip{P}{b-a}\le\norm{b-a}_F$. Normalising $b-a$ achieves equality when the distance is positive. At an intersection use $P=0$.
+
+\pagehead{02 \quad / \quad COMPUTATION}{How to test the dual condition}
+\hd{One completely positive matrix per ordering}
+For an ordering $\sigma$ of the $N+1$ indices let $r_i$ be the position of index $i$, starting at zero. Put
+\[
+ (L_\sigma)_{ij}=\mathbf1_{\{r_i>j\}}-\mathbf1_{\{r_N>j\}},\quad
+ 0\le i,j<N,\qquad K_\sigma=\operatorname{diag}(L_\sigma,L_\sigma).
+\]
+The matrix reconstructs values from consecutive gaps, subtracting the value at the anchor. It is invertible since differences recover the gaps. Sorting $W$ and breaking ties by $X$ gives a common order. Thus $\Sg_N$ is the union of $K_\sigma\R^{2N}_+$ and
+\[
+ \boxed{\quad\K_N=\sum_\sigma K_\sigma\CP_{2N}K_\sigma^\top,\qquad
+ \M_N=\{P:K_\sigma^\top P K_\sigma\in\COP_{2N}\ \forall\sigma\}.\quad}
+\]
+Here $\CP_d$ consists of finite sums of $uu^\top$ with $u\ge0$, and $\COP_d$ is its dual. For a quadratic form $X^\top M W$ the frequency pairing reduces to $\Re((\overline H-1)v_N^*Mv_N)$. This recovers the cross-term sign test up to reversing shifts. Equation (1) also matches both diagonal blocks.
+
+\hd{Rational plants admit a finite test without gridding}
+Write $H=B(q)/D(q)$ with real polynomials of degrees at most $r$ and $D$ nonzero on the circle. Let $n=N+r$, $u=(1,q,\ldots,q^{n-1})^\top$ and form the coefficient matrix $C$ from $Cu=DZ_N$. Then (1) is equivalent to
+\[
+ T=T^\top\succeq0\text{ Toeplitz},\qquad T_{00}=1,\qquad CTC^\top\in\K_N .\tag{2}
+\]
+Indeed, average $\Re(uu^*)$ with weights proportional to $\lambda_j/|D(q_j)|^2$. Conversely, write $T$ as the Gram matrix of real unit vectors $e_0,\ldots,e_{n-1}$. Toeplitz structure makes $e_i\mapsto e_{i+1}$ for $i<n-1$ an isometry on their initial span. Extend it to an orthogonal map on the full span. Its spectral decomposition at $e_0$ expresses $T$ as a probability mixture of cosine matrices $\Re(uu^*)$. Multiply the weights by $|D|^2$ and renormalise to recover (1).
+
+\panel{\key{Relaxation.} Requiring each transformed primal matrix to be PSD plus entrywise nonnegative (SPN) replaces $\CP$ in the dual by PSD and entrywise nonnegative (DNN). The resulting sum is closed since each summand is PSD, bounded trace controls each term and $K_\sigma$ is invertible. A DNN witness alone excludes only SPN. An explicit graph factorisation excludes the full cone.}
+
+\hd{Finding a short certificate}
+For a proposed finite support, restrict graph atoms to the real span of the real and imaginary parts of the selected $Z_N$. This loses nothing since every vector orthogonal to that span annihilates each atom in (1). For each order, intersect the span with its gap inequalities. Generate candidate vectors in these polyhedral cones and solve a linear feasibility problem for their outer-product weights. An exact feasible solution proves exclusion. Failure on a finite list of candidates is inconclusive.
+
+\pagehead{03 \quad / \quad ALL WINDOW LENGTHS}{What does a common measure prove?}
+Let $\mathcal D_N$ be the probability measures on $[0,\pi]$ with $\int R_N\,d\mu\in\K_N$. Dropping the oldest sample from each block maps the length $N+1$ graph and frequency vector to those at length $N$. Hence $\mathcal D_{N+1}\subseteq\mathcal D_N$. Equivalently, any successful multiplier can be padded by zeros.
+
+\panel{\key{Theorem 2.} No finite window admits a strict full multiplier if and only if there exists a \emph{single} probability measure $\mu$ such that
+\[
+ \int_0^\pi R_N(\omega)\,d\mu(\omega)\in\K_N
+ \qquad\text{for every }N\ge1. \tag{3}
+\]
+Under the assumptions on page 1 this is equivalent, by [3], to the absence of a common finite input--output gain over the slope class.}
+
+\textbf{Proof.} Continuity of $R_N$ and closedness of $\K_N$ make each $\mathcal D_N$ weakly closed in the compact space of probability measures on the interval. Theorem 1 and nested compactness give the result. The support bound in Theorem 1 grows with $N$. It supplies no fixed bound for (3). \hfill$\square$
+
+\hd{A quantitative consequence at a single length}
+Let $g_N$ be any squared gain bound from $d$ to $w$ over the first $N$ samples, uniform in $\varphi$. With $G_N$ the lower triangular convolution matrix, set $E=[I-G_N,\ I]$, $J=[I,\ 0]$. Every graph atom is realised from rest by choosing $d=Ez$, so $g_NE^\top E-J^\top J\in\M_N$. Pairing with any $\mu\in\mathcal D_N$ yields
+\[
+ g_N\int\sum_{j=0}^{N-1}|H-H_j|^2\,d\mu\ \ge N,\qquad
+ H_j=\sum_{k=0}^j\kappa h_k q^k .
+\]
+Indeed row $j$ of $EZ_N$ equals $q^{N-1-j}(H-H_j)$. Absolute summability implies uniform convergence of $H_j$ to $H$. Dividing by $N$ and taking Ces\`aro means directly rules out bounded $g_N$ under (3).
+
+\hd{When a periodic orbit follows}
+Suppose a length-$p$ witness uses only $p$th roots of unity, folding conjugate frequencies together. Its moment matrix has range in $X=(G_{\rm circ}-I)W$, where circular convolution has eigenvalues $H$ on those harmonics. Every atom lies in that range by the sum-of-squares identity on the kernel. Some $W\ne0$, so interpolation produces a nonzero unforced periodic solution with periodic history. Conversely, averaging its shifts at any length gives (3) by discrete Fourier orthogonality, with weights proportional to squared Fourier amplitudes of $w$. A general dual mixture need not specify one destabilising function or a trajectory from rest.
+
+\pagehead{04 \quad / \quad KHARITENKO'S EXAMPLE 2}{Two frequencies exclude three samples}
+For the plant in [2] take $\kappa=2$. Its poles are $-0.9\pm0.3\mathrm i$, both inside the unit disc. In the conventions of page 1,
+\[
+ G_1(z)=\frac{1.1z+0.6}{z^2+1.8z+0.9},\quad
+ H=\frac{22q+12q^2}{D},\quad D=10+18q+9q^2 .
+\]
+Put $\omega_m=2\pi m/5$ for $m=1,2$ and $d_m=|D(e^{-\mathrm i\omega_m})|^2=289+(-1)^{m+1}126\sqrt5$.
+For $N=3$ the coefficient matrix and a symmetric circulant matrix are
+\[
+ C=\begin{bmatrix}
+ 0&0&10&18&9\\0&10&18&9&0\\10&18&9&0&0\\
+ 0&0&-10&4&3\\0&-10&4&3&0\\-10&4&3&0&0
+ \end{bmatrix},\qquad
+ \begin{aligned}
+ T(a)&=\operatorname{circ}(1,-a,b,b,-a),\\
+ b&=a-\tfrac12 .
+ \end{aligned}
+\]
+Using $\cos\omega_1=(\sqrt5-1)/4$ and $\cos\omega_2=-(\sqrt5+1)/4$ gives
+\[
+ 2R_3(\omega_1)+R_3(\omega_2)=(2/d_1+1/d_2)\,C T(a_*) C^\top,\tag{4}
+\]
+\[
+ a_*=-\frac{2d_2\cos\omega_1+d_1\cos\omega_2}{2d_2+d_1}
+ =\frac{709623-4141\sqrt5}{896412}\in(39/50,391/500).
+\]
+\hd{A rational factorisation on the enclosing interval}
+Take $b_j^\top$ to be the nine rows below. The zero sum of each row reflects the missing DC component. The graph condition is imposed on $Cb_j$, not on $b_j$.
+\[
+\begin{bmatrix}
+-1837&2529&-1854&898&264\\
+-1485&468&714&-1948&2251\\
+-1215&801&-252&-386&1052\\
+-81&18&54&-128&137\\
+-63&-109&288&-204&88\\
+16&-377&556&-603&408\\
+117&-128&126&-25&-90\\
+129&-1671&2658&-2378&1262\\
+717&1251&722&-2834&144
+\end{bmatrix}
+\]
+At each endpoint $a$, solve $\sum_j t_j b_j b_j^\top=T(a)$ by rational elimination. The 15 upper-triangle equations have rank nine and are consistent. In the order of the two endpoints the minimum coefficients are
+\[
+ \frac{20589139}{7414596403269550}>0,\qquad
+ \frac{14450879}{2039653481101500}>0 .
+\]
+Every $Cb_j$ passes all six comparisons including zero. The accompanying checker verifies these finite identities. Affine interpolation gives $CT(a_*)C^\top\in\K_3$. Divide (4) by three to obtain (1). Padding excludes $N=1,2$ as well.
+
+\pagehead{05 \quad / \quad SHARPNESS}{Four consecutive samples suffice}
+The previous technical report provided a four-sample witness for the example of [2]. For completeness the accompanying archive includes the integer matrices and their exact checks. Let $C_4$ be the coefficient matrix of $DZ_4$ in powers $1,q,\ldots,q^5$. The data give a real symmetric $8\times8$ matrix $P$, an auxiliary $6\times6$ matrix $Q$ and entrywise nonnegative matrices $U_\sigma$ satisfying
+\[
+ K_\sigma^\top P K_\sigma-U_\sigma\succ9000I_8
+ \quad\text{for all }120\text{ orders},\qquad Q\succ9000I_6 .
+\]
+All six sums along the main and upper diagonals of $C_4^\top P C_4+Q$ vanish. With $u=(1,q,\ldots,q^5)^\top$, these are exactly the Laurent coefficients needed to give
+\[
+ Z_4^*PZ_4=-u^*Qu/|D|^2\ \le -54000/1369,
+\]
+since $\norm{u}^2=6$ and $|D|\le37$. This proves strict feasibility even under SPN.
+
+\panel{\key{Corollary.} For this plant at $\kappa=2$ the minimum consecutive window length is exactly four for both the full cone and the SPN restriction. This counts samples including the present one. It does not bound the order of an arbitrary dynamic multiplier or the number of nonconsecutive taps.}
+
+\hd{Same frequencies, different dual questions}
+\begin{tabular}{@{}p{.26\linewidth}p{.16\linewidth}p{.5\linewidth}@{}}
+\toprule
+Test & Weights & What is checked at $\omega_1,\omega_2$\\\midrule
+Classical OZF & $5:1$ & The average of $\Re(FM)$ is negative for $1$ and $1-q^k$ for $k=1,\ldots,4$. Other shifts repeat modulo five, including the zero generator.\\
+Full block, $N=3$ & $2:1$ & The averaged plant moment is a positive sum of nine graph outer products.\\
+\bottomrule
+\end{tabular}
+
+\textbf{Reproduction.} Run \code{python3 verify_three.py} and \code{python3 verify_four.py} beside \code{witness4.json}. Both use only the standard library. The first prints the rational coefficients. The second checks the orderings, the frequency identity and the OZF signs. No tolerance or sampled approximation enters the proof.
+
+\hd{References}
+{\small
+[1] J. Zhang, J. Carrasco and W. P. Heath, \href{https://arxiv.org/abs/2008.11975}{Duality bounds for discrete-time Zames--Falb multipliers}, arXiv:2008.11975.\par
+[2] A. Kharitenko, \href{https://arxiv.org/abs/2607.23599}{Existence of stable Lur'e systems for which the O'Shea--Zames--Falb stability test fails}, arXiv:2607.23599, Example 2.\par
+[3] \href{https://github.com/JCG9624/Lean-Input-Output-Stability/tree/\rev}{Lean Input--Output Stability}, revision \code{ef842e4}, theorem \code{DiscreteIQC.IO.physical_iff}.}
+\end{document}
