@@ -4,6 +4,17 @@ Lean 4.36.0 and Mathlib v4.36.0. The [quadratic separator](InputOutput/DiscreteT
 and continuation argument prove finite gain of the reduced feedback inverse.
 The [feedback theorem](InputOutput/DiscreteTime/Feedback.lean) extends this to both disturbances. The [frequency-domain theorem](InputOutput/DiscreteTime/Frequency.md) derives the time-domain form using Parseval.
 
+## StabilityProofs results
+
+[StabilityProofs.lean](StabilityProofs.lean) imports the new proofs. For a real, strictly proper scalar plant with absolutely summable impulse response, the stability question is whether one finite gain bound holds for all static nonlinearities fixing zero with secant slopes in $[0,k]$.
+
+- **Peak criterion.** The [peak audit](StabilityProofs/PeakAudit.lean) checks the equivalence between uniform stability and a finite-window peak exclusion, including a recurrence formulation for rational plants. For Kharitenko’s Example 2, [Andrey.exact_margin](StabilityProofs/ExactMargin.lean) proves stability exactly for $0 \le k < 73/34$. The endpoint fails. [Peak.G1.classification](StabilityProofs/Peak/Example.lean) shows that nine samples are necessary and sufficient for the recurrence peak test at positive subcritical slopes.
+- **Periodic duality.** With both the window and frequency grid of size $p$, [theorem6_full](StabilityProofs/Theorem6.lean) equates a completely positive dual certificate supported on that grid with a nonzero $p$-periodic solution for one admissible scalar function. The period need not be minimal. Such a solution gives an upper bound on the absolute-stability margin.
+- **Worst-case gain.** [proposition8_bounds and proposition8_limit](StabilityProofs/Proposition8.lean) show that the minimum periodic residual bounds the reciprocal worst-case gain from above. Subtracting an explicit boundary term gives a lower bound. The term vanishes as the period grows, so the residual converges to the reciprocal gain, with limit zero for infinite gain.
+- **Multiharmonic examples.** [Multi.M5_bracket and Multi.M10_sharp](StabilityProofs/Summary.lean) concern periods up to five and ten respectively. The M5 threshold lies in $(0.4604188,0.4604189]$. For M10, [Multi.Tighter37.counterexample](StabilityProofs/Tighter37.lean) constructs a period-37 solution at $k=0.4449305477$, below the threshold for periods up to ten. This gives an upper bound. Global optimality remains open.
+
+[Verify the proofs](#build-and-check) or start with the [multiharmonic audit](StabilityProofs/MultiAudit.lean).
+
 ## Full COP equivalence and one destabilising nonlinearity
 
 [The Lean theorem](InputOutput/DiscreteTime/COPEquivalence.lean) connects failure
@@ -30,8 +41,7 @@ periodic orbits at every sufficiently large period. The theorem allows a differe
 admissible nonlinearity at each period. The theorem `single_period_iff` gives a
 stability test at one period when the minimum residual clears an explicit tail bound.
 
-The periodic note distinguishes the Lean proofs from the paper proof of the
-quantitative gain estimate. The numerical examples are documented separately. To reproduce the
+The [residual audit](StabilityProofs/ResidualAudit.lean) now checks the quantitative gain estimate in Lean. The numerical examples are documented separately. To reproduce the
 exact arithmetic checks, run the verification scripts under `reproduction/`.
 They need only the Python 3 standard library.
 
@@ -59,11 +69,37 @@ use residual first. The results concern full copositive multipliers.
 
 ## Build and check
 
-With Elan installed, run these commands from the repository root.
+Install Git and [Elan](https://github.com/leanprover/elan). For a fresh checkout, run
 
 ```sh
+git clone https://github.com/JCG9624/Lean-Input-Output-Stability.git
+cd Lean-Input-Output-Stability
+lake env lean --version
 lake exe cache get
 lake build
+```
+
+The pinned toolchain is Lean 4.36.0. The cache command downloads precompiled Mathlib dependencies. The default build checks both `InputOutput` and `StabilityProofs`. To build the new library and its dependencies alone, use `lake build StabilityProofs`.
+
+### Inspect the new proofs
+
+After building, run this loop from the repository root in a POSIX shell. It stops on the first failed check and treats warnings as errors.
+
+```sh
+(
+  set -e
+  for audit in PeakAudit MarginAudit GridAudit ResidualAudit MultiAudit Tighter37
+  do
+    lake env lean -DwarningAsError=true "StabilityProofs/$audit.lean"
+  done
+)
+```
+
+For a single result, run `lake env lean -DwarningAsError=true StabilityProofs/GridAudit.lean` and look for `DiscreteIQC.IO.Grid.theorem6_full`. The `#print axioms` lines list the assumptions used by each named declaration. Expect only subsets of `propext`, `Classical.choice` and `Quot.sound`. An entry for `sorryAx` would signal an admitted proof. These audits inspect selected declarations.
+
+### Check the original library
+
+```sh
 lake env lean -DwarningAsError=true Check.lean
 lake env lean -DwarningAsError=true IQCAudit.lean
 lake env lean -DwarningAsError=true OZFAudit.lean
