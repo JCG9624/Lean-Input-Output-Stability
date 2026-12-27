@@ -28,7 +28,27 @@ lake env lean -DwarningAsError=true AndreyPD.lean
 
 [AndreyPD.lean](AndreyPD.lean) audits the main declarations. The expected axioms are `propext`, `Classical.choice` and `Quot.sound`.
 
-Theorem 2 has two separate formal statements. [DiscreteIQC.IO.physical_iff](InputOutput/DiscreteTime/IOConverse.lean) starts from an impulse response. [DiscreteIQC.Converse.LMI.theorem2_state_space](Theorem2LMI.lean) starts from a state-space realisation and combines [andrey_necessity](MatrixLMI.lean) with [andrey_sufficiency](LMISufficiency.lean). Each uses a uniform finite-prefix gain. The identification of the two plant models via the Markov parameters is outside these proofs.
+## Discrete-time KYP and the direct Theorem 2 bridge
+
+[DiscreteKYP.lean](DiscreteKYP.lean) proves the strict discrete-time KYP lemma by separation and the non-strict version by compactness. Both resolvent statements assume no unit-circle eigenvalue. The non-strict theorem also assumes controllability. Neither conclusion constrains the sign of the storage.
+
+For a Schur realisation of the signed strictly proper plant, [Markov.lean](Markov.lean) and [Theorem2Bridge.lean](Theorem2Bridge.lean) identify the zero-state finite sections and the uniform gain in the two formulations. The impulse response is h[0] = 0 and h[j+1] = CAʲB. The proof derives absolute summability.
+
+[AndreyKYP.lean](AndreyKYP.lean) gives a direct frequency-to-matrix proof in `DiscreteIQC.Converse.KYPLink`.
+
+- [KYPResponse](KYPResponse.lean) evaluates the Markov series on a phasor pair. [KYPWindow](KYPWindow.lean) proves regularity of the augmented system and the exact delay powers.
+- [KYPFrequency](KYPFrequency.lean) relates the almost-everywhere bound with a uniform margin to pointwise strict negativity. With b = 1/κ, the LMI stacks [Cx − bu, u] and the normalised frequency test stacks [bu, Cx − bu]. The change of coordinates T(r,u) = (bu,r) preserves the anchored COP constraint in both directions.
+- `fixed_kyp` preserves the window N = n+1 and transforms M to TᵀMT. The LMI has a strict pencil and **unrestricted symmetric storage**. `window_iff` quantifies over the exact COP cone at this same length.
+- `theorem2_kyp` links existence of such a signed certificate to uniform gain and to the trace-one semidefinite and positive-definite storage tests. The gain and positive-storage arguments allow a different window and multiplier. KYP alone gives no fixed-window positive-storage conclusion.
+
+After installing dependencies, run
+
+```sh
+lake build AndreyKYP
+lake env lean -DwarningAsError=true AndreyKYPAudit.lean
+```
+
+[AndreyKYPAudit.lean](AndreyKYPAudit.lean) prints the axiom dependencies for the main theorems. Each should list only `propext`, `Classical.choice` and `Quot.sound`.
 
 ## Periodic realisations and the dual window hierarchy
 

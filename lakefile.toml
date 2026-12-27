@@ -1,6 +1,6 @@
 name = "InputOutput"
 version = "0.1.0"
-defaultTargets = ["InputOutput", "StabilityProofs", "AndreyPD", "Theorem6Explicit", "Proposition7", "PeriodFive", "DualHierarchy"]
+defaultTargets = ["InputOutput", "StabilityProofs", "AndreyPD", "Theorem6Explicit", "Proposition7", "PeriodFive", "DualHierarchy", "AndreyKYP"]
 
 [[require]]
 name = "mathlib"
@@ -32,3 +32,7 @@ roots = ["NoScalarPeriod", "FiveScalar", "FiveWitness", "PeriodFive"]
 [[lean_lib]]
 name = "DualHierarchy"
 roots = ["DualProjection", "DualHierarchy", "HierarchyConstruction"]
+
+[[lean_lib]]
+name = "AndreyKYP"
+roots = ["DiscreteKYP", "Markov", "Theorem2Bridge", "KYPResponse", "KYPWindow", "KYPFrequency", "AndreyKYP", "AndreyKYPAudit"]
