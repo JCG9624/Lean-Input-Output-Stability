@@ -62,9 +62,7 @@ prescribed measure or restrict the frequencies to a grid.
 [Extraction](InputOutput/DiscreteTime/RecoveryExtract.lean) selects ordered
 packets with small total squared disturbance relative to output energy,
 including the response after a packet ends. The Lean bound splits old
-and recent samples. The [report](COP-Recovery.pdf) gives a related direct
-tail estimate. The individual quantitative estimates in the report are
-not all claims of the Lean theorem.
+and recent samples.
 
 [Strict perturbation](InputOutput/DiscreteTime/RecoveryBase.lean) and
 [rescaling](InputOutput/DiscreteTime/RecoveryGrow.lean) preserve the old

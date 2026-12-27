@@ -15,14 +15,14 @@ convolutions with absolutely summable impulse response and any positive slope bo
 The [proof guide](COP-Equivalence.md) explains the separation argument, the
 quantifiers on the window length, and how to reproduce the Lean audits.
 
-## Research reports and periodic duality
+## COP proofs and periodic duality
 
-| Document | PDF | LaTeX | Verification |
-| --- | --- | --- | --- |
-| From CP certificates to one destabilising nonlinearity | [Report](COP-Recovery.pdf) | [Source](COP-Recovery.tex) | [Separation](InputOutput/DiscreteTime/COPSeparation.lean), [recovery](InputOutput/DiscreteTime/RecoveryCP.lean) and [equivalence audit](EquivalenceAudit.lean) |
-| Technical report on the COP converse and its relation to previous work | [Report](COP-Technical-Report.pdf) | [Source](COP-Technical-Report.tex) | [Reproduction guide](reproduction/README.txt) |
-| COP duality and the minimum window length for Kharitenko’s Example 2 at slope 2 | [Note](COP-Duality.pdf) | [Source](COP-Duality.tex) | [Three-sample obstruction](reproduction/verify_three.py) and [four-sample certificate](reproduction/verify_four.py) |
-| Periodic duality, finite-period tests and worst-case gain | [Note](Periodic-Duality.pdf) | [Source](Periodic-Duality.tex) | [Lean proof](InputOutput/DiscreteTime/Periodic.lean) and [axiom audit](PeriodicAudit.lean) |
+| Result | Verification |
+| --- | --- |
+| From CP certificates to one destabilising nonlinearity | [Separation](InputOutput/DiscreteTime/COPSeparation.lean), [recovery](InputOutput/DiscreteTime/RecoveryCP.lean) and [equivalence audit](EquivalenceAudit.lean) |
+| COP converse and exact arithmetic checks | [Reproduction guide](reproduction/README.txt) |
+| COP duality and the minimum window length for Kharitenko’s Example 2 at slope 2 | [Three-sample obstruction](reproduction/verify_three.py) and [four-sample certificate](reproduction/verify_four.py) |
+| Periodic duality, finite-period tests and worst-case gain | [Lean proof](InputOutput/DiscreteTime/Periodic.lean) and [axiom audit](PeriodicAudit.lean) |
 
 For a strictly proper real scalar plant with an absolutely summable impulse response,
 `physical_duality` characterises the absence of a common finite gain by approximate
@@ -42,17 +42,16 @@ python3 reproduction/verify_four.py
 
 ## Finite-window copositive converse
 
-Start with the [input–output theorem](COP-Input-Output.pdf) and its
-[Lean proof](InputOutput/DiscreteTime/IOConverse.lean). For strictly proper real
+Start with the [input–output theorem](InputOutput/DiscreteTime/IOConverse.lean). For strictly proper real
 convolution with an absolutely summable impulse response, the theorem equates
 uniform finite-energy stability over a scalar slope-restricted class with
 a finite-window full copositive multiplier and strict frequency separation.
 
-| Result | PDF | LaTeX | Lean |
-| --- | --- | --- | --- |
-| Direct input–output equivalence | [Note](COP-Input-Output.pdf) | [Source](COP-Input-Output.tex) | [IOConverse](InputOutput/DiscreteTime/IOConverse.lean) |
-| Schur realisations | [Note](COP-Schur.pdf) | [Source](COP-Schur.tex) | [Schur](InputOutput/DiscreteTime/Schur.lean) |
-| Quadratic storage construction | [Note](COP-Converse.pdf) | [Source](COP-Converse.tex) | [Converse](InputOutput/DiscreteTime/Converse.lean) |
+| Result | Lean |
+| --- | --- |
+| Direct input–output equivalence | [IOConverse](InputOutput/DiscreteTime/IOConverse.lean) |
+| Schur realisations | [Schur](InputOutput/DiscreteTime/Schur.lean) |
+| Quadratic storage construction | [Converse](InputOutput/DiscreteTime/Converse.lean) |
 
 The input–output proof uses normalised output first. The state-space proofs
 use residual first. The results concern full copositive multipliers.
@@ -426,7 +425,7 @@ The squared norm there telescopes under A. The original plant predictions
 are unchanged and the augmented state norm can only increase.
 The quadratic storage pulls back to the original coordinates with
 the same strict margin. The converse implication uses the original
-sufficiency theorem. The single-window bound in the note uses the
+sufficiency theorem. The single-window bound uses the
 open-loop constants for the embedded plant.
 
 ## Direct input–output equivalence
@@ -438,7 +437,7 @@ No state-space realisation is required. The scaled plant has impulse response
 The theorem derives the causal inverse by forward recursion. It also derives
 the plant gain and Fourier representation from absolute summability.
 The same squared gain works across the whole nonlinearity class.
-The two-page input–output note gives the construction and window bound.
+
 
 Run `lake env lean -DwarningAsError=true IOAudit.lean` for positive and negative
 tests of the equivalence, in addition to the checks above.
