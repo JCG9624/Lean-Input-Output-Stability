@@ -4,6 +4,43 @@ Lean 4.36.0 and Mathlib v4.36.0. The [quadratic separator](InputOutput/DiscreteT
 and continuation argument prove finite gain of the reduced feedback inverse.
 The [feedback theorem](InputOutput/DiscreteTime/Feedback.lean) extends this to both disturbances. The [frequency-domain theorem](InputOutput/DiscreteTime/Frequency.md) derives the time-domain form using Parseval.
 
+## Scalar COP stability, duality and reconstruction
+
+For the scalar discrete-time loop from rest, the signed plant is H = −G.
+The memoryless function fixes zero and all its secant slopes lie in [0,k].
+The following files connect the input–output ℓ₂ definition to the tests
+and constructions below.
+
+| Result | Proof and scope |
+| --- | --- |
+| Energy preservation and uniform gain | [EnergyBridge](EnergyBridge.lean) proves the equivalence for a strictly proper, absolutely summable impulse response and positive slope bound. |
+| Compact frequency sets | [Theorem3](Theorem3.lean) proves the alternative at a fixed positive window length on a nonempty compact set, with at most N(2N+1)+1 graph and spectral atoms in total. |
+| Periodic residual and endpoint | [GainEndpoint](GainEndpoint.lean) proves the reciprocal-gain Lipschitz bound in 1/k, failure at a positive finite stability margin and the gain lower bound. |
+| Single-frequency comparison | [SCComparison](SCComparison.lean) and [SCMargins](SCMargins.lean) embed the Seiler–Carrasco candidates in the periodic scalar search and compare the three margins. |
+| Zero-state experiment | [RationalStartup](RationalStartup.lean) constructs one finite-energy disturbance that reproduces a periodic witness. The finite pulse in the recurrence is filtered through the denominator inverse before entering the external port. |
+| Finite certification | [FiniteCertificate](FiniteCertificate.lean) and [CertificateSearch](CertificateSearch.lean) relate the strict periodic gap to an exact rational search over recurrence windows. [DelayDemo](DelayDemo.lean) includes executable examples. |
+
+The search assumes the model identities and a summable denominator inverse.
+It eventually accepts every stable instance in that domain. A timeout is
+inconclusive. The returned index is a window length parameter, with no
+claim that it equals a period.
+
+From the repository root with the pinned Lean toolchain installed, run
+
+```sh
+lake exe cache get
+lake build CompactCOP SingleFrequency EnergyBridge GainEndpoint
+lake build RationalStartup FiniteCertificate PaperAudit
+for file in PaperAudit AuditTheorem3 AuditSC EnergyBridge GainEndpoint AuditStartup AuditFinite
+do
+  lake env lean -DwarningAsError=true "$file.lean" || exit 1
+done
+```
+
+The audit files print theorem statements or axiom dependencies. The existing
+declaration `Grid.theorem6_full` is the matching-grid theorem. The
+`Gap.proposition8_*` declarations give the periodic residual results.
+
 ## State-space COP equivalence
 
 [Theorem2LMI.lean](Theorem2LMI.lean) proves `DiscreteIQC.Converse.LMI.theorem2_state_space`.
