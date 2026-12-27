@@ -28,6 +28,32 @@ lake env lean -DwarningAsError=true AndreyPD.lean
 
 [AndreyPD.lean](AndreyPD.lean) audits the main declarations. The expected axioms are `propext`, `Classical.choice` and `Quot.sound`.
 
+Theorem 2 has two separate formal statements. [DiscreteIQC.IO.physical_iff](InputOutput/DiscreteTime/IOConverse.lean) starts from an impulse response. [DiscreteIQC.Converse.LMI.theorem2_state_space](Theorem2LMI.lean) starts from a state-space realisation and combines [andrey_necessity](MatrixLMI.lean) with [andrey_sufficiency](LMISufficiency.lean). Each uses a uniform finite-prefix gain. The identification of the two plant models via the Markov parameters is outside these proofs.
+
+## Periodic realisations and the dual window hierarchy
+
+| Result | Lean declarations | Audit |
+| --- | --- | --- |
+| Scalar reconstruction | [Translation interval, midpoint and interpolation](Theorem6Explicit.lean), including `Multi.Explicit.construct` and `destabilising` | [Audit](Audit.lean) |
+| Proposition 7 | [Dim.prescribed, Dim.minimum_on_grid and Dim.grid_endpoints](Proposition7.lean) relate the minimum feasible rank to the minimum signal dimension on a fixed grid. | [Audit7](Audit7.lean) |
+| Two-channel example | At slope 21/10, [no scalar period is possible](NoScalarPeriod.lean). A [two-channel witness](FiveWitness.lean) has period five. [Dim.Five.minimum_dimension](PeriodFive.lean) proves minimality. | [AuditFive](AuditFive.lean) |
+| Proposition 8 | [CPDual.spectral_data and onSet_antitone](DualHierarchy.lean) preserve spectral data under [projection to shorter windows](DualProjection.lean). | [AuditHierarchy](AuditHierarchy.lean) |
+| Theorem 9 | [finite_convergence and slopes_exact](DualHierarchy.lean) give exactness for window length at least the grid size. [hierarchy_construct](HierarchyConstruction.lean) recovers a scalar function. | [AuditHierarchy](AuditHierarchy.lean) |
+
+For the two-channel example, [the circular recurrence](FiveWitness.lean) is checked entry by entry.
+The scalar exclusion [uses the same recurrence](FiveScalar.lean) and the existing [scalar margin proof](StabilityProofs/ExactMargin.lean).
+The signal class in the rank theorem is specified by `Dim.Allowed` and `Dim.Realises`. The two-channel result concerns a single vector map in this class.
+
+After fetching the mathlib cache, run the following from the repository root.
+
+```sh
+lake build Theorem6Explicit Proposition7 PeriodFive DualHierarchy
+for f in Audit Audit7 AuditFive AuditHierarchy
+do
+  lake env lean -DwarningAsError=true "$f.lean" || exit 1
+done
+```
+
 ## StabilityProofs results
 
 [StabilityProofs.lean](StabilityProofs.lean) imports the new proofs. For a real, strictly proper scalar plant with absolutely summable impulse response, the stability question is whether one finite gain bound holds for all static nonlinearities fixing zero with secant slopes in $[0,k]$.
@@ -103,7 +129,7 @@ lake exe cache get
 lake build
 ```
 
-The pinned toolchain is Lean 4.36.0. The cache command downloads precompiled Mathlib dependencies. The default build checks `InputOutput`, `StabilityProofs` and `AndreyPD`. To build the new library and its dependencies alone, use `lake build StabilityProofs`.
+The pinned toolchain is Lean 4.36.0. The cache command downloads precompiled Mathlib dependencies. The default build includes the input–output, state-space, periodic realisation and window hierarchy proofs. To build the new library and its dependencies alone, use `lake build StabilityProofs`.
 
 ### Inspect the new proofs
 

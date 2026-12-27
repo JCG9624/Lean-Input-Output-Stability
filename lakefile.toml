@@ -1,6 +1,6 @@
 name = "InputOutput"
 version = "0.1.0"
-defaultTargets = ["InputOutput", "StabilityProofs", "AndreyPD"]
+defaultTargets = ["InputOutput", "StabilityProofs", "AndreyPD", "Theorem6Explicit", "Proposition7", "PeriodFive", "DualHierarchy"]
 
 [[require]]
 name = "mathlib"
@@ -16,3 +16,19 @@ name = "StabilityProofs"
 [[lean_lib]]
 name = "AndreyPD"
 roots = ["StrictStorage", "MatrixLMI", "UniformSupply", "Disturbance", "LMISufficiency", "Theorem2LMI", "WeightedGain", "AndreyPD"]
+
+[[lean_lib]]
+name = "Theorem6Explicit"
+roots = ["Polygon", "Translation", "Construction", "Destabilising", "Theorem6Explicit"]
+
+[[lean_lib]]
+name = "Proposition7"
+roots = ["Paths", "Extension", "Interpolation", "Factor", "RankTest", "Scalar", "Spectral", "Synthesis", "Proposition7"]
+
+[[lean_lib]]
+name = "PeriodFive"
+roots = ["NoScalarPeriod", "FiveScalar", "FiveWitness", "PeriodFive"]
+
+[[lean_lib]]
+name = "DualHierarchy"
+roots = ["DualProjection", "DualHierarchy", "HierarchyConstruction"]
