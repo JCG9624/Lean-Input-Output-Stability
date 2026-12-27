@@ -1,11 +1,7 @@
 Finite-window COP converse | Reproduction files
 ===============================================
-The report targets Lean-Input-Output-Stability revision
-ef842e458c443c9e7630bfa616b9499dce2ac620
-https://github.com/JCG9624/Lean-Input-Output-Stability/tree/ef842e458c443c9e7630bfa616b9499dce2ac620
-
-1. Read ../COP-Technical-Report.pdf. The .tex file is standalone. Compile twice
-   with pdfLaTeX. All references and matrices are embedded.
+1. The original Lean audit logs use revision
+   ef842e458c443c9e7630bfa616b9499dce2ac620.
 
 2. From this directory, run
       python3 verify_four.py
@@ -32,19 +28,17 @@ https://github.com/JCG9624/Lean-Input-Output-Stability/tree/ef842e458c443c9e7630
 
 4. The Lean audit logs are in lean-audit/. The project was rebuilt from
    the commit above using local copies of pinned packages via Lake's
-   --packages option. The build log records project targets. To reproduce
-   from GitHub follow p. 11. The Python files are supplemental material
-   for this report and are not in the cited GitHub revision.
+   --packages option. The build log records project targets. See the repository README
+   for build instructions. The Python checks were added later.
 
-5. For the three-sample obstruction in ../COP-Duality.pdf, run
+5. For the three-sample obstruction run
       python3 verify_three.py
    This prints the exact rational weights and checks the two-frequency
    identity. Compare the output with verification-three.txt.
 
-6. For ../Periodic-Duality.pdf, run from the repository root
+6. For periodic duality, run from the repository root
       lake build InputOutput
       lake env lean PeriodicAudit.lean
    Compare the axiom report with lean-audit/PeriodicAudit.txt. This
    additional audit covers the new module. The other audit logs refer to
-   the base revision above. The quantitative gain estimate on page 3
-   and numerical example on page 4 are proved on paper.
+   the base revision above.
