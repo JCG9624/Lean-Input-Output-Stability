@@ -1,6 +1,6 @@
 name = "InputOutput"
 version = "0.1.0"
-defaultTargets = ["InputOutput", "StabilityProofs"]
+defaultTargets = ["InputOutput", "StabilityProofs", "AndreyPD"]
 
 [[require]]
 name = "mathlib"
@@ -12,3 +12,7 @@ name = "InputOutput"
 
 [[lean_lib]]
 name = "StabilityProofs"
+
+[[lean_lib]]
+name = "AndreyPD"
+roots = ["StrictStorage", "MatrixLMI", "UniformSupply", "Disturbance", "LMISufficiency", "Theorem2LMI", "WeightedGain", "AndreyPD"]

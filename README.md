@@ -4,6 +4,30 @@ Lean 4.36.0 and Mathlib v4.36.0. The [quadratic separator](InputOutput/DiscreteT
 and continuation argument prove finite gain of the reduced feedback inverse.
 The [feedback theorem](InputOutput/DiscreteTime/Feedback.lean) extends this to both disturbances. The [frequency-domain theorem](InputOutput/DiscreteTime/Frequency.md) derives the time-domain form using Parseval.
 
+## State-space COP equivalence
+
+[Theorem2LMI.lean](Theorem2LMI.lean) proves `DiscreteIQC.Converse.LMI.theorem2_state_space`.
+For a strictly proper scalar plant with a finite-dimensional Schur realisation,
+uniform finite gain over the static slope-restricted class fixing zero is
+equivalent to feasibility of the strict state-space inequality for **some**
+finite window in the exact copositive cone. The equivalence holds both with
+positive semidefinite storage and with positive definite storage of unit trace.
+Both versions impose trace one. The proof gives no fixed window size or
+necessity guarantee for a relaxation of the cone.
+
+- [StrictStorage](StrictStorage.lean) and [MatrixLMI](MatrixLMI.lean) construct a positive definite storage and normalise the certificate.
+- [UniformSupply](UniformSupply.lean), [Disturbance](Disturbance.lean) and [LMISufficiency](LMISufficiency.lean) handle the disturbance and derive the finite-prefix gain using semidefinite storage.
+- [WeightedGain](WeightedGain.lean) proves a separate estimate with linearly increasing sample weights.
+
+After installing the dependencies below, check this result and print its axiom dependencies with
+
+```sh
+lake build AndreyPD
+lake env lean -DwarningAsError=true AndreyPD.lean
+```
+
+[AndreyPD.lean](AndreyPD.lean) audits the main declarations. The expected axioms are `propext`, `Classical.choice` and `Quot.sound`.
+
 ## StabilityProofs results
 
 [StabilityProofs.lean](StabilityProofs.lean) imports the new proofs. For a real, strictly proper scalar plant with absolutely summable impulse response, the stability question is whether one finite gain bound holds for all static nonlinearities fixing zero with secant slopes in $[0,k]$.
@@ -79,7 +103,7 @@ lake exe cache get
 lake build
 ```
 
-The pinned toolchain is Lean 4.36.0. The cache command downloads precompiled Mathlib dependencies. The default build checks both `InputOutput` and `StabilityProofs`. To build the new library and its dependencies alone, use `lake build StabilityProofs`.
+The pinned toolchain is Lean 4.36.0. The cache command downloads precompiled Mathlib dependencies. The default build checks `InputOutput`, `StabilityProofs` and `AndreyPD`. To build the new library and its dependencies alone, use `lake build StabilityProofs`.
 
 ### Inspect the new proofs
 
