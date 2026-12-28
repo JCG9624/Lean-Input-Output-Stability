@@ -41,6 +41,37 @@ The audit files print theorem statements or axiom dependencies. The existing
 declaration `Grid.theorem6_full` is the matching-grid theorem. The
 `Gap.proposition8_*` declarations give the periodic residual results.
 
+## Fixed dimension and uniform gain across finite lifts
+
+For a strictly proper scalar plant with absolutely summable impulse response,
+consider its action on each of d channels. The feedback map fixes zero.
+For k > 0, [LiftGradient](LiftGradient.lean) proves that cyclic monotonicity
+of the transformed pairs (s − y/k, y) is equivalent to the map being the
+gradient of a convex function with k-Lipschitz gradient.
+
+* **Fixed d.** `LiftCOP.fixed_gradient_iff` characterises a common ℓ₂ gain
+  over these maps by a finite-window frequency inequality. [LiftRank](LiftRank.lean)
+  tests multiplier validity on positive semidefinite Gram matrices of rank at
+  most d satisfying the anchored permutation inequalities. For d = 1,
+  [LiftCOP.scalar_iff](LiftEndpoints.lean) recovers the full copositive test.
+* **All finite lifts.** `LiftCOP.lifted_gradient_iff` requires one gain bound
+  across all finite dimensions. For a window of length N, every Gram matrix
+  has rank at most 2N. [LiftOZF](LiftOZF.lean) uses separation to obtain
+  an equivalent FIR OZF test. If the test fails, `LiftCOP.finite_witness`
+  gives a finite violation of any proposed gain bound in normalised coordinates.
+  The dimension and map may depend on that bound.
+
+After fetching the Mathlib cache, run the following from the repository root.
+
+```sh
+lake build LiftConverse
+lake env lean -DwarningAsError=true LiftAudit.lean
+lake env lean -DwarningAsError=true LiftGradientAudit.lean
+```
+
+The two audits print definitions, theorem statements and 29 axiom reports.
+The expected axioms are `propext`, `Classical.choice` and `Quot.sound`.
+
 ## State-space COP equivalence
 
 [Theorem2LMI.lean](Theorem2LMI.lean) proves `DiscreteIQC.Converse.LMI.theorem2_state_space`.
