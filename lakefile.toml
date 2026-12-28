@@ -1,6 +1,6 @@
 name = "InputOutput"
 version = "0.1.0"
-defaultTargets = ["InputOutput", "StabilityProofs", "AndreyPD", "Theorem6Explicit", "Proposition7", "PeriodFive", "DualHierarchy", "AndreyKYP", "CompactCOP", "SingleFrequency", "GainEndpoint", "RationalStartup", "FiniteCertificate", "PaperAudit", "LiftConverse"]
+defaultTargets = ["InputOutput", "StabilityProofs", "AndreyPD", "Theorem6Explicit", "Proposition7", "PeriodFive", "DualHierarchy", "AndreyKYP", "CompactCOP", "SingleFrequency", "GainEndpoint", "RationalStartup", "FiniteCertificate", "PaperAudit", "LiftConverse", "FIRConverse"]
 
 [[require]]
 name = "mathlib"
@@ -68,3 +68,7 @@ roots = ["PaperAudit"]
 [[lean_lib]]
 name = "LiftConverse"
 roots = ["LiftBase", "LiftGain", "LiftRank", "LiftAtoms", "LiftOZF", "LiftEndpoints", "LiftAudit", "LiftPotential", "LiftSmooth", "LiftDescent", "LiftGradient", "LiftGradientAudit"]
+
+[[lean_lib]]
+name = "FIRConverse"
+roots = ["LiftCycle", "LiftLag", "LiftApprox", "LiftFIR", "LiftPropositionB1", "LiftFIRAudit"]

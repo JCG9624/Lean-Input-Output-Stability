@@ -72,6 +72,33 @@ lake env lean -DwarningAsError=true LiftGradientAudit.lean
 The two audits print definitions, theorem statements and 29 axiom reports.
 The expected axioms are `propext`, `Classical.choice` and `Quot.sound`.
 
+### From anchored permutations to FIR OZF multipliers
+
+[LiftCycle](LiftCycle.lean) constructs a cycle for each signed lag.
+[LiftApprox](LiftApprox.lean) proves that for every usual FIR OZF symbol
+m and every positive δ, an anchored mixture represents m + δ exactly.
+The window may grow as δ decreases. Uniform approximation preserves
+a strict frequency margin.
+
+[LiftPropositionB1](LiftPropositionB1.lean) contains three results in
+the `LiftCOP.FIR` namespace.
+
+* `strict_iff` proves equivalence of strict certificate existence for
+  anchored mixtures and normalised FIR OZF multipliers with nonzero signed lags.
+* `all_lifts` relates the normalised test to one common gain across all finite lifts.
+* `physical_witness` gives a violation at horizon N in dimension 2N if
+  the test fails and the impulse-response tail bound holds for the proposed gain.
+
+To check these proofs after fetching the Mathlib cache, run
+
+```sh
+lake build FIRConverse
+lake env lean -DwarningAsError=true LiftFIRAudit.lean
+```
+
+[LiftFIRAudit](LiftFIRAudit.lean) prints the definitions and 28 axiom reports.
+The expected axioms are `propext`, `Classical.choice` and `Quot.sound`.
+
 ## State-space COP equivalence
 
 [Theorem2LMI.lean](Theorem2LMI.lean) proves `DiscreteIQC.Converse.LMI.theorem2_state_space`.
