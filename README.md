@@ -4,6 +4,10 @@ Lean 4.36.0 and Mathlib v4.36.0. The [quadratic separator](InputOutput/DiscreteT
 and continuation argument prove finite gain of the reduced feedback inverse.
 The [feedback theorem](InputOutput/DiscreteTime/Feedback.lean) extends this to both disturbances. The [frequency-domain theorem](InputOutput/DiscreteTime/Frequency.md) derives the time-domain form using Parseval.
 
+## Proofs for proper plants and the delay convention
+
+See the [verification guide](Verification.md) for a result-by-result index, the exact scope of the computational checks, and reproduction commands. The default build now includes the direct-term reduction, both phase propositions, periodic state startup, delay reversal and the integrated [current results audit](CurrentResults.lean).
+
 ## Scalar COP stability, duality and reconstruction
 
 For the scalar discrete-time loop from rest, the signed plant is H = −G.
